@@ -1,0 +1,6 @@
+{
+  "name": "RepoMan Master Hub & Sovereign Portal - Fluid Motion TV & Dragon 9",
+  "description": "Sovereign multi-node master link hub, FlowTouch 3D showroom, 36-clock temporal engine, harmonic storefront, and autonomous RepoMan orchestration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
