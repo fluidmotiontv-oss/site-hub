@@ -11,7 +11,18 @@ import {
   Users,
 } from 'lucide-react';
 
-export type WorkspaceTarget = 'hub' | 'flowtouch' | 'temporal' | 'store' | 'audio' | 'repoman' | 'secretary';
+export type WorkspaceTarget =
+  | 'hub'
+  | 'sanctuaries'
+  | 'flowtouch'
+  | 'temporal'
+  | 'store'
+  | 'audio'
+  | 'peaceremix'
+  | 'angles'
+  | 'mesh'
+  | 'repoman'
+  | 'secretary';
 
 interface SecretaryBotAuditProps {
   onNavigate: (tab: WorkspaceTarget) => void;
@@ -34,23 +45,23 @@ const AGENT_ROSTER: AgentRecord[] = [
   { id: 6, name: 'Blaze', tier: 'Specialist', role: 'Blender 3D & Cyber Dragon Animation Engine', mappedTab: 'flowtouch' },
   { id: 7, name: 'Cipher', tier: 'Specialist', role: 'Spatial Cipher & Geometric Design Coordinator', mappedTab: 'temporal' },
   { id: 8, name: 'Dash', tier: 'Specialist', role: 'Real-time WebGL & Three.js Rendering Lead', mappedTab: 'flowtouch' },
-  { id: 9, name: 'Echo', tier: 'Specialist', role: 'Voiceover & Media Scripting Specialist', mappedTab: 'audio' },
+  { id: 9, name: 'Echo', tier: 'Specialist', role: 'Voiceover & Media Scripting Specialist', mappedTab: 'peaceremix' },
   { id: 10, name: 'Fern', tier: 'Specialist', role: 'Botanical Chemistry & Native Flora Portal Architect', mappedTab: 'store' },
   { id: 11, name: 'Grip', tier: 'Specialist', role: 'Surfing Footage & Wave Bar Analytics Director', mappedTab: 'flowtouch' },
-  { id: 12, name: 'Helix', tier: 'Specialist', role: 'PWAWA Offline Architecture & Service Worker Lead', mappedTab: 'repoman' },
+  { id: 12, name: 'Helix', tier: 'Specialist', role: 'PWAWA Offline Architecture & Service Worker Lead', mappedTab: 'angles' },
   { id: 13, name: 'Index', tier: 'Specialist', role: 'Database & Sovereign Storefront Ledger Manager', mappedTab: 'store' },
-  { id: 14, name: 'Jett', tier: 'Specialist', role: 'Mesh Network & P2P Connectivity Engineer', mappedTab: 'repoman' },
+  { id: 14, name: 'Jett', tier: 'Specialist', role: 'Mesh Network & P2P Connectivity Engineer', mappedTab: 'mesh' },
   { id: 15, name: 'Kimi', tier: 'Specialist', role: 'AI Model Routing & Semantic Translation Specialist', mappedTab: 'secretary' },
   { id: 16, name: 'Luna', tier: 'Specialist', role: 'UI/UX FlowTouch 3D Experience Designer', mappedTab: 'flowtouch' },
   { id: 17, name: 'Milo', tier: 'Specialist', role: 'Token Economy & Deniro 9 Reward Coordinator', mappedTab: 'store' },
-  { id: 18, name: 'Nova', tier: 'Specialist', role: 'Nginx, Caddy & Cloudflare Tunnel Administrator', mappedTab: 'repoman' },
+  { id: 18, name: 'Nova', tier: 'Specialist', role: 'Nginx, Caddy & Cloudflare Tunnel Administrator', mappedTab: 'mesh' },
   { id: 19, name: 'Orion', tier: 'Specialist', role: 'Constellation Viewer & Star Map Navigator', mappedTab: 'temporal' },
   { id: 20, name: 'Pixel', tier: 'Specialist', role: 'Apparel Graphics & Wildlife Vector Stylist', mappedTab: 'flowtouch' },
-  { id: 21, name: 'Quill', tier: 'Specialist', role: 'Comedy Novel & Branching Narrative Author', mappedTab: 'store' },
+  { id: 21, name: 'Quill', tier: 'Specialist', role: 'Comedy Novel & Branching Narrative Author', mappedTab: 'angles' },
   { id: 22, name: 'Riva', tier: 'Specialist', role: 'Tidal Pool & Coastal Engineering Consultant', mappedTab: 'flowtouch' },
   { id: 23, name: 'Sage', tier: 'Specialist', role: 'Beekeeping, Composting & Permaculture Advisor', mappedTab: 'store' },
   { id: 24, name: 'Tonic', tier: 'Specialist', role: 'Kombucha, Shaved Ice & Culinary Recipe Curator', mappedTab: 'flowtouch' },
-  { id: 25, name: 'Umbra', tier: 'Specialist', role: 'Security, Firewall & WireGuard VPN Enforcer', mappedTab: 'repoman' },
+  { id: 25, name: 'Umbra', tier: 'Specialist', role: 'Security, Firewall & WireGuard VPN Enforcer', mappedTab: 'mesh' },
   { id: 26, name: 'Velo', tier: 'Specialist', role: 'Subaru Levorg & Wheel Configurator Liaison', mappedTab: 'hub' },
   { id: 27, name: 'Zenith', tier: 'Specialist', role: 'Apex Period & 26.66-Hour Clock Synchronizer', mappedTab: 'temporal' },
 ];
@@ -152,6 +163,42 @@ const CONCEPT_CHECKS: ConceptCheck[] = [
     sourceRepo: 'fluidmotiontv-oss/repoman (repoman.config.json)',
     verificationDetail: 'Zero systemd/systemctl, single-block bash scripts, YouTube music video scraper filter on /media/single_terror_bite, blocked secrets (.env*, *.pem, *.key, credentials.json).',
     targetTab: 'repoman',
+    status: 'Verified',
+  },
+  {
+    id: 'c8',
+    domain: 'Spatial 3D',
+    concept: 'Angles and Daemons Interactive WebGL Comedy PWA (Pillar 7)',
+    sourceRepo: 'fluidmotiontv-oss/unified-studio (Quill/Agent 21)',
+    verificationDetail: 'Dual actor 3D stage (Angel 01 vs Daemon 09), 3-act satirical screenplay player, 432 Hz comedic sound cue, offline PWA manifest.',
+    targetTab: 'angles',
+    status: 'Verified',
+  },
+  {
+    id: 'c9',
+    domain: 'Audio & Media',
+    concept: 'Peace to the World Modular Remix Suite (Pillar 8)',
+    sourceRepo: 'fluidmotiontv-oss/fluidmotion-radio · Valemma Wright & Cameron Barclay',
+    verificationDetail: '5-stem modular remixer (Cameron Barclay vocal, choir, coastal cello, ocean surf, 528Hz bass), pan/gain controls, and SHA-256 mix recipe exports.',
+    targetTab: 'peaceremix',
+    status: 'Verified',
+  },
+  {
+    id: 'c10',
+    domain: 'OS & Security',
+    concept: 'Sovereign ISP & Mesh Networking Stack (Pillar 9)',
+    sourceRepo: 'fluidmotiontv-oss/repoman · antiX SysVinit',
+    verificationDetail: 'WireGuard mesh, dnsmasq split-horizon DNS, Caddy internal HTTPS, Cloudflare Tunnel zero-inbound routing, single-block bash script (zero systemd).',
+    targetTab: 'mesh',
+    status: 'Verified',
+  },
+  {
+    id: 'c11',
+    domain: 'Spatial 3D',
+    concept: 'Tri-Portal Standalone 3D Sanctuaries (.site / .tech / dragon9.online)',
+    sourceRepo: '/public/assets/aistudio/*.html',
+    verificationDetail: 'All three standalone Three.js sanctuaries embedded directly with Kombucha easter eggs, 432/528 Hz rhythmic decks, and fluidmotion.tv@gmail.com PayPal checkout.',
+    targetTab: 'sanctuaries',
     status: 'Verified',
   },
 ];

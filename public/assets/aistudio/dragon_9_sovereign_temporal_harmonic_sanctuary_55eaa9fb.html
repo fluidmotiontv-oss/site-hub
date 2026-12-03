@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DRAGON 9 — Sovereign Temporal & Harmonic Sanctuary • West Coast, New Zealand</title>
+  <meta name="description" content="Dragon 9 (dragon9.online) — 36-Clock Harmonic Observatory, 26-Hour Temporal Chronometry, Toroidal Earth Geometry, and Sovereign Constellation • West Coast, New Zealand • Tauranganui (Tono Beach)." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 + OrbitControls (Zero-dependency global script build for universal Linux/Termux/Mobile/Desktop resilience) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(7, 13, 26, 0.64);
+      --glass-border: rgba(251, 191, 36, 0.24);
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #030712;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Fullscreen WebGL Viewport */
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Glassmorphic Architectural Surfaces */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.72);
+    }
+
+    .glass-pill {
+      background: rgba(9, 17, 32, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-pill:hover {
+      background: rgba(22, 38, 64, 0.88);
+      border-color: rgba(251, 191, 36, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .glass-pill.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.32), rgba(14, 165, 233, 0.28));
+      border-color: rgba(251, 191, 36, 0.85);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.25);
+    }
+
+    /* Custom Scrollbar inside Inspector Drawer */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.42);
+      border-radius: 9999px;
+    }
+
+    /* Audio Visualizer Bars */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.24); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqPulse 0.88s ease-in-out infinite;
+    }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.24);
+    }
+
+    /* Slide-in Inspector Drawer */
+    .drawer-panel {
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+    }
+    .drawer-hidden {
+      transform: translateX(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .drawer-visible {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Toast Animation */
+    .toast-enter {
+      animation: toastSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen 3D WebGL Canvas -->
+  <div id="webgl-container" aria-label="Dragon 9 Celestial & Coastal Observatory"></div>
+
+  <!-- Non-Blocking Entry Veil -->
+  <div id="loader-veil" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#030712] transition-opacity duration-700">
+    <div class="w-12 h-12 rounded-2xl border-2 border-amber-400/30 border-t-amber-300 animate-spin mb-4"></div>
+    <p class="font-display text-sm tracking-[0.28em] uppercase text-amber-300">Dragon 9 Observatory</p>
+    <p class="text-xs text-slate-400 mt-1">Synchronizing 36-Clock Harmonic Array...</p>
+  </div>
+
+  <!-- TOP HUD BAR: Brand Identity, Live Dragon 9 Chronometer & Tri-Portal Switcher -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-5 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+
+      <!-- Brand Identity Pill -->
+      <div class="glass-panel rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 pointer-events-auto flex items-center gap-3.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/30 to-sky-400/25 border border-amber-300/45 flex items-center justify-center shrink-0">
+          <!-- 9-Pointed Solar / Temporal Compass SVG Emblem -->
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3.5" class="text-sky-300" />
+            <line x1="12" y1="1.5" x2="12" y2="5.5" />
+            <line x1="12" y1="18.5" x2="12" y2="22.5" />
+            <line x1="1.5" y1="12" x2="5.5" y2="12" />
+            <line x1="18.5" y1="12" x2="22.5" y2="12" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-sm sm:text-base tracking-wider text-white">DRAGON 9</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/35">
+              36-CLOCK SANCTUARY
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300/90 tracking-wide">
+            West Coast, New Zealand • Tauranganui
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Dragon 9 Temporal Chronometer Readout (26 Operational Hours × 54m + Dual 18m Apex) -->
+      <div
+        id="d9-clock-pill"
+        class="glass-panel rounded-2xl px-4 py-2 sm:px-5 sm:py-2.5 pointer-events-auto flex items-center gap-3.5 cursor-pointer hover:border-amber-300/55 transition"
+        title="Click to open Dragon 9 Temporal Chronometry Details"
+      >
+        <div class="text-left">
+          <div class="flex items-center gap-2">
+            <span id="d9-phase-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+            <span id="d9-time-display" class="font-display font-bold text-sm sm:text-base text-amber-300 tracking-wider">
+              H12 : 27m
+            </span>
+            <span id="d9-phase-badge" class="px-2 py-0.5 rounded-md bg-sky-400/20 text-sky-200 text-[10px] font-semibold uppercase tracking-wider">
+              Operational
+            </span>
+          </div>
+          <p id="nzt-time-display" class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5">
+            NZT 12:00:00 • Centered at 12 (26×54m + 2×18m Apex)
+          </p>
+        </div>
+      </div>
+
+      <!-- Tri-Portal Domain Switcher (3x3 Constellation Links) -->
+      <div class="flex items-center gap-2 pointer-events-auto ml-auto lg:ml-0">
+        <a
+          href="https://fluidmotiontv.site"
+          class="glass-pill rounded-2xl px-3.5 py-2.5 text-xs font-display font-semibold text-sky-200 hover:text-white border-sky-400/35 flex items-center gap-1.5"
+        >
+          <span>Beachfront</span>
+          <span class="hidden md:inline text-[10px] font-normal text-slate-400">(.site)</span>
+        </a>
+
+        <a
+          href="https://fluidmotiontv.tech"
+          class="glass-pill rounded-2xl px-3.5 py-2.5 text-xs font-display font-semibold text-emerald-200 hover:text-white border-emerald-400/35 flex items-center gap-1.5"
+        >
+          <span>Tech Lab</span>
+          <span class="hidden md:inline text-[10px] font-normal text-slate-400">(.tech)</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- BOTTOM HUD: Waypoint Navigation Pills + Compact 432 Hz / 528 Hz Audio Deck -->
+  <footer class="fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-5 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-2.5 sm:gap-3">
+
+      <!-- Spacious Waypoint Navigation Pills -->
+      <nav aria-label="Dragon 9 Observatory Stations" class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full pb-1 lg:pb-0">
+        <button data-waypoint="observatory" class="waypoint-btn glass-pill active rounded-xl px-3 py-2 sm:px-3.5 sm:py-2 text-xs font-medium text-white whitespace-nowrap cursor-pointer">
+          1. 36-Clock Array
+        </button>
+        <button data-waypoint="earth" class="waypoint-btn glass-pill rounded-xl px-3 py-2 sm:px-3.5 sm:py-2 text-xs font-medium text-white whitespace-nowrap cursor-pointer">
+          2. Toroidal Earth
+        </button>
+        <button data-waypoint="nexus" class="waypoint-btn glass-pill rounded-xl px-3 py-2 sm:px-3.5 sm:py-2 text-xs font-medium text-white whitespace-nowrap cursor-pointer">
+          3. Deniro 9 Nexus
+        </button>
+        <button data-waypoint="portals" class="waypoint-btn glass-pill rounded-xl px-3 py-2 sm:px-3.5 sm:py-2 text-xs font-medium text-white whitespace-nowrap cursor-pointer">
+          4. Tri-Portal Bridge
+        </button>
+      </nav>
+
+      <!-- Right Cluster: Active Station Readout + 432 Hz / 528 Hz Audio Deck -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pointer-events-auto">
+        <!-- Active Station Status Pill -->
+        <div class="hidden xl:flex glass-panel rounded-2xl px-4 py-2.5 items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0"></span>
+          <div>
+            <p id="zone-title" class="text-xs font-semibold text-white leading-tight">36-Clock Harmonic Array</p>
+            <p id="zone-subtitle" class="text-[11px] text-slate-300 leading-tight">Tap any 3D monument or floor ring to inspect</p>
+          </div>
+        </div>
+
+        <!-- Compact 432 Hz / 528 Hz Local MP3 + Pythagorean Pulse Audio Deck -->
+        <div class="glass-panel rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-3 justify-between sm:justify-start">
+          <button
+            id="audio-play-btn"
+            type="button"
+            class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-sky-400 hover:brightness-110 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/20 transition-transform active:scale-95 cursor-pointer shrink-0"
+            aria-label="Play or Pause 432 Hz / 528 Hz Audio"
+          >
+            <svg id="play-icon" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="pause-icon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+          </button>
+
+          <div class="min-w-0 flex-1 sm:w-52">
+            <p id="track-title" class="text-xs font-semibold text-white truncate">Raw Power — Raw Proof</p>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="track-mode-badge" class="text-[10px] text-amber-300 font-medium">432 Hz / 528 Hz Ready</span>
+              <div id="eq-bars" class="eq-paused flex items-end gap-0.5 h-2.5">
+                <span class="eq-bar w-0.5 h-full bg-amber-300 rounded-full" style="animation-delay: 0.0s"></span>
+                <span class="eq-bar w-0.5 h-full bg-sky-400 rounded-full" style="animation-delay: 0.2s"></span>
+                <span class="eq-bar w-0.5 h-full bg-amber-300 rounded-full" style="animation-delay: 0.4s"></span>
+                <span class="eq-bar w-0.5 h-full bg-emerald-300 rounded-full" style="animation-delay: 0.15s"></span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="audio-next-btn"
+            type="button"
+            class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0"
+            title="Next Track"
+            aria-label="Next Track"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SLIDE-IN GLASSMORPHIC STATION INSPECTOR DRAWER -->
+  <aside
+    id="inspector-drawer"
+    class="drawer-panel drawer-hidden fixed top-0 right-0 bottom-0 z-30 w-full sm:w-[440px] glass-panel border-l border-amber-400/25 flex flex-col"
+    aria-label="Dragon 9 Station Inspector"
+  >
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <span id="drawer-badge" class="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">Harmonic Telemetry</span>
+        <h2 id="drawer-title" class="font-display text-lg font-bold text-white mt-0.5">Station Details</h2>
+      </div>
+      <button
+        id="close-drawer-btn"
+        type="button"
+        class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer"
+        aria-label="Close Inspector Drawer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="drawer-body" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5"></div>
+  </aside>
+
+  <!-- KOMBUCHA CELESTIAL BREW EASTER EGG TOAST -->
+  <div
+    id="kombucha-toast"
+    class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 hidden w-[92%] max-w-md glass-panel border-amber-400/60 rounded-2xl p-4 shadow-2xl"
+    role="status"
+  >
+    <div class="flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/45 flex items-center justify-center text-xl shrink-0">
+        🍹
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Observatory Railing Discovery</span>
+          <button id="close-kombucha-btn" type="button" class="text-slate-400 hover:text-white text-xs cursor-pointer">✕</button>
+        </div>
+        <h4 class="font-display font-bold text-sm text-white mt-0.5">432 Hz Celestial Brew — Kombucha Easter Egg Found!</h4>
+        <p class="text-xs text-slate-200/90 mt-1 leading-relaxed">
+          Fermented under the Southern Cross above Tauranganui (Tono Beach). Crisp botanical fizz harmonized to 432 Hz & 528 Hz.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN 3D WEBGL + DRAGON 9 TEMPORAL ENGINE + 432 HZ / 528 HZ AUDIO APPLICATION -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DRAGON 9 LIVE TEMPORAL CHRONOMETER ENGINE
+      // =========================================================================
+      // Anchored symmetrically at 12:
+      // - 1,440 minutes in a solar day:
+      // - 26 operational hours of 54 minutes each = 1,404 minutes
+      // - 2 Apex transition windows of 18 minutes each = 36 minutes
+      //   * Midnight Apex: 23:51 – 00:09 (18 minutes) -> Operational Hour 01 begins at 00:09
+      //   * Midday Apex:   11:51 – 12:09 (18 minutes) -> Operational Hour 14 begins at 12:09
+      function calculateDragon9Time(nowDate) {
+        // Compute Pacific/Auckland (NZT/NZDT) wall-clock hours, minutes, seconds reliably
+        let h = nowDate.getHours();
+        let m = nowDate.getMinutes();
+        let s = nowDate.getSeconds();
+        try {
+          const parts = new Intl.DateTimeFormat('en-NZ', {
+            timeZone: 'Pacific/Auckland',
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          }).formatToParts(nowDate);
+          const map = {};
+          parts.forEach((p) => (map[p.type] = p.value));
+          h = parseInt(map.hour, 10) % 24;
+          m = parseInt(map.minute, 10);
+          s = parseInt(map.second, 10);
+        } catch (_) {
+          // Fallback to local device clock if Intl timeZone is unavailable
+        }
+
+        const totalMinutes = h * 60 + m + s / 60;
+        const pad2 = (n) => String(Math.floor(n)).padStart(2, '0');
+        const nztFormatted = `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+
+        // Window 1: Midnight Apex (23:51 = 1431m to 24:00 = 1440m, and 00:00 = 0m to 00:09 = 9m)
+        if (totalMinutes >= 1431 || totalMinutes < 9) {
+          const apexElapsed = totalMinutes >= 1431 ? totalMinutes - 1431 : totalMinutes + 9;
+          const apexMin = Math.floor(apexElapsed);
+          const apexSec = Math.floor((apexElapsed - apexMin) * 60);
+          return {
+            isApex: true,
+            apexName: 'MIDNIGHT APEX',
+            shortDisplay: `APEX 00 : ${pad2(apexMin)}m ${pad2(apexSec)}s`,
+            phaseLabel: '18m Apex',
+            nztFormatted,
+            dayProgress: totalMinutes / 1440
+          };
+        }
+
+        // Window 2: Morning Operational Block (00:09 = 9m to 11:51 = 711m -> 702m = 13 × 54m)
+        if (totalMinutes >= 9 && totalMinutes < 711) {
+          const morningElapsed = totalMinutes - 9;
+          const opHour = Math.floor(morningElapsed / 54) + 1; // Hours 01..13
+          const remMin = morningElapsed % 54;
+          const minInt = Math.floor(remMin);
+          const secInt = Math.floor((remMin - minInt) * 60);
+          return {
+            isApex: false,
+            opHour,
+            shortDisplay: `H${pad2(opHour)} : ${pad2(minInt)}m ${pad2(secInt)}s`,
+            phaseLabel: '26×54m Flow',
+            nztFormatted,
+            dayProgress: totalMinutes / 1440
+          };
+        }
+
+        // Window 3: Midday Apex (11:51 = 711m to 12:09 = 729m -> 18m centered at 12:00)
+        if (totalMinutes >= 711 && totalMinutes < 729) {
+          const apexElapsed = totalMinutes - 711;
+          const apexMin = Math.floor(apexElapsed);
+          const apexSec = Math.floor((apexElapsed - apexMin) * 60);
+          return {
+            isApex: true,
+            apexName: 'MIDDAY 12 APEX',
+            shortDisplay: `APEX 12 : ${pad2(apexMin)}m ${pad2(apexSec)}s`,
+            phaseLabel: '18m Apex',
+            nztFormatted,
+            dayProgress: totalMinutes / 1440
+          };
+        }
+
+        // Window 4: Afternoon/Evening Operational Block (12:09 = 729m to 23:51 = 1431m -> 702m = 13 × 54m)
+        const afternoonElapsed = totalMinutes - 729;
+        const opHour = Math.floor(afternoonElapsed / 54) + 14; // Hours 14..26
+        const remMin = afternoonElapsed % 54;
+        const minInt = Math.floor(remMin);
+        const secInt = Math.floor((remMin - minInt) * 60);
+        return {
+          isApex: false,
+          opHour,
+          shortDisplay: `H${pad2(opHour)} : ${pad2(minInt)}m ${pad2(secInt)}s`,
+          phaseLabel: '26×54m Flow',
+          nztFormatted,
+          dayProgress: totalMinutes / 1440
+        };
+      }
+
+      const d9TimeEl = document.getElementById('d9-time-display');
+      const d9PhaseBadgeEl = document.getElementById('d9-phase-badge');
+      const d9PhaseDotEl = document.getElementById('d9-phase-dot');
+      const nztTimeEl = document.getElementById('nzt-time-display');
+
+      function updateChronometerHUD() {
+        const state = calculateDragon9Time(new Date());
+        d9TimeEl.textContent = state.shortDisplay;
+        d9PhaseBadgeEl.textContent = state.phaseLabel;
+        nztTimeEl.textContent = `NZT ${state.nztFormatted} • Centered at 12 (26×54m + 2×18m Apex)`;
+
+        if (state.isApex) {
+          d9PhaseBadgeEl.className = 'px-2 py-0.5 rounded-md bg-amber-400/25 text-amber-200 text-[10px] font-semibold uppercase tracking-wider';
+          d9PhaseDotEl.className = 'w-2 h-2 rounded-full bg-amber-300 animate-ping';
+        } else {
+          d9PhaseBadgeEl.className = 'px-2 py-0.5 rounded-md bg-sky-400/20 text-sky-200 text-[10px] font-semibold uppercase tracking-wider';
+          d9PhaseDotEl.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+        }
+        return state;
+      }
+      updateChronometerHUD();
+      setInterval(updateChronometerHUD, 1000);
+
+      // =========================================================================
+      // 2. CONFIGURATION: CAMERA WAYPOINTS & AUDIO TRACKS
+      // =========================================================================
+      const D9_WAYPOINTS = {
+        observatory: {
+          label: '36-Clock Harmonic Array',
+          subtitle: 'Centered at 12 • Bruce Cathie Space-Time Harmonics',
+          camPos: [0, 3.2, -11.5],
+          target: [0, 2.5, -24],
+          fov: 60,
+          ringPos: [0, 0.03, -15.5]
+        },
+        earth: {
+          label: 'Toroidal Earth Observatory',
+          subtitle: 'Harmonic Ley-Line Nodes & Polar Vortex Geometry',
+          camPos: [-13.5, 2.3, -20.5],
+          target: [-18, 2.2, -28],
+          fov: 55,
+          ringPos: [-14.8, 0.03, -22.5]
+        },
+        nexus: {
+          label: 'Deniro 9 & Sovereign Constellation',
+          subtitle: 'SHA-256 Hash-Chained Harmony Notes & Peer Lattice',
+          camPos: [13.5, 2.3, -20.5],
+          target: [18, 2.2, -28],
+          fov: 55,
+          ringPos: [14.8, 0.03, -22.5]
+        },
+        portals: {
+          label: 'Tri-Portal Bridge Archways',
+          subtitle: 'Unified 3×3 Constellation: .online • .site • .tech',
+          camPos: [0, 2.1, -18.5],
+          target: [0, 1.9, -10],
+          fov: 60,
+          ringPos: [0, 0.03, -13.5]
+        }
+      };
+
+      const AUDIO_TRACKS = [
+        {
+          title: 'Raw Power — Raw Proof',
+          src: './audio/raw-power.mp3',
+          bpm: 92,
+          rootHz: 108 // A2 at A4=432Hz
+        },
+        {
+          title: 'Dawn Mega Mix — Dawn Rainstar Milazzo',
+          src: './audio/dawn-megamix.mp3',
+          bpm: 98,
+          rootHz: 144 // D3 at A4=432Hz
+        },
+        {
+          title: 'Children of the Smoke',
+          src: './audio/children-of-the-smoke.mp3',
+          bpm: 88,
+          rootHz: 121.5 // B2 at A4=432Hz
+        }
+      ];
+
+      // =========================================================================
+      // 3. THREE.JS SCENE, RENDERER & CELESTIAL TWILIGHT HORIZON
+      // =========================================================================
+      const container = document.getElementById('webgl-container');
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x040b18, 0.0082);
+
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 320);
+      camera.position.set(...D9_WAYPOINTS.observatory.camPos);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.16;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.set(...D9_WAYPOINTS.observatory.target);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.minDistance = 1.6;
+      controls.maxDistance = 38;
+      controls.rotateSpeed = 0.65;
+
+      // Celestial Twilight Sky Dome with Southern Cross Starfield
+      const skyGeo = new THREE.SphereGeometry(220, 32, 24);
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {
+          zenithColor: { value: new THREE.Color(0x020617) },
+          midSkyColor: { value: new THREE.Color(0x0c2847) },
+          horizonAmber: { value: new THREE.Color(0x7c2d12) },
+          horizonCyan: { value: new THREE.Color(0x0369a1) }
+        },
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 zenithColor;
+          uniform vec3 midSkyColor;
+          uniform vec3 horizonAmber;
+          uniform vec3 horizonCyan;
+          varying vec3 vWorldPos;
+          void main() {
+            vec3 dir = normalize(vWorldPos);
+            float h = max(dir.y, 0.0);
+            vec3 baseHorizon = mix(horizonCyan, horizonAmber, smoothstep(-0.6, 0.8, -dir.z) * 0.55);
+            vec3 col = mix(baseHorizon, midSkyColor, smoothstep(0.0, 0.24, h));
+            col = mix(col, zenithColor, smoothstep(0.24, 0.78, h));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+      // Procedural Starfield Particles (High Celestial Dome)
+      const starCount = 900;
+      const starPositions = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.46;
+        const r = 175 + Math.random() * 25;
+        starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        starPositions[i * 3 + 1] = r * Math.cos(phi) + 8;
+        starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta) - 24;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+      const starMat = new THREE.PointsMaterial({
+        color: 0xfef3c7,
+        size: 0.65,
+        transparent: true,
+        opacity: 0.82
+      });
+      scene.add(new THREE.Points(starGeo, starMat));
+
+      // Deep Twilight Tasman Ocean Wave Shader (West Coast, NZ • Tauranganui)
+      const oceanGeo = new THREE.PlaneGeometry(340, 180, 100, 64);
+      oceanGeo.rotateX(-Math.PI / 2);
+      const oceanMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uEnergy: { value: 0.2 },
+          uDeepColor: { value: new THREE.Color(0x030e1f) },
+          uWaveCyan: { value: new THREE.Color(0x0284c7) },
+          uGoldCrest: { value: new THREE.Color(0xfbbf24) }
+        },
+        vertexShader: `
+          uniform float uTime;
+          uniform float uEnergy;
+          varying float vElev;
+          varying vec3 vWorldPos;
+          void main() {
+            vec3 pos = position;
+            float w1 = sin(pos.x * 0.13 + uTime * 1.05) * 0.34;
+            float w2 = cos(pos.z * 0.18 + uTime * 1.35) * 0.26;
+            float swell = sin((pos.x + pos.z) * 0.07 + uTime * 0.75) * (0.24 + uEnergy * 0.3);
+            pos.y += w1 + w2 + swell;
+            vElev = pos.y;
+            vec4 wp = modelMatrix * vec4(pos, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uDeepColor;
+          uniform vec3 uWaveCyan;
+          uniform vec3 uGoldCrest;
+          varying float vElev;
+          varying vec3 vWorldPos;
+          void main() {
+            float m = smoothstep(-0.45, 0.6, vElev);
+            vec3 col = mix(uDeepColor, uWaveCyan * 0.55, m);
+            float goldPath = exp(-pow(vWorldPos.x * 0.045, 2.0)) * smoothstep(0.22, 0.58, vElev);
+            col += uGoldCrest * goldPath * 0.5;
+            gl_FragColor = vec4(col, 0.96);
+          }
+        `
+      });
+      const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+      oceanMesh.position.set(0, -1.1, -110);
+      scene.add(oceanMesh);
+
+      // =========================================================================
+      // 4. MONUMENTAL OBSERVATORY PLAZA & LIGHTING
+      // =========================================================================
+      const hemiLight = new THREE.HemisphereLight(0xfde68a, 0x0c4a6e, 0.95);
+      scene.add(hemiLight);
+
+      const celestialSunLight = new THREE.DirectionalLight(0xfef3c7, 1.85);
+      celestialSunLight.position.set(24, 38, -60);
+      celestialSunLight.castShadow = true;
+      celestialSunLight.shadow.mapSize.set(1024, 1024);
+      scene.add(celestialSunLight);
+
+      const centerGoldLight = new THREE.PointLight(0xfbbf24, 34, 38, 1.4);
+      centerGoldLight.position.set(0, 6.5, -24);
+      scene.add(centerGoldLight);
+
+      const westCyanLight = new THREE.PointLight(0x38bdf8, 22, 26, 1.5);
+      westCyanLight.position.set(-18, 4.5, -28);
+      scene.add(westCyanLight);
+
+      const eastEmeraldLight = new THREE.PointLight(0x34d399, 22, 26, 1.5);
+      eastEmeraldLight.position.set(18, 4.5, -28);
+      scene.add(eastEmeraldLight);
+
+      // Procedural Sacred Geometry Astrolabe Floor Texture
+      function createObservatoryFloorTexture() {
+        const size = 1024;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#070e1c';
+        ctx.fillRect(0, 0, size, size);
+
+        const cx = size / 2;
+        const cy = size / 2;
+
+        // Concentric harmonic circles (3, 6, 9, 12, 26, 36 motif)
+        [110, 190, 275, 360, 455].forEach((r, idx) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = idx % 2 === 0 ? 'rgba(251, 191, 36, 0.34)' : 'rgba(56, 189, 248, 0.28)';
+          ctx.lineWidth = idx === 4 ? 4 : 2.5;
+          ctx.stroke();
+        });
+
+        // 36 Radial Degree Lines (Every 10 degrees)
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          const isCardinal = i % 9 === 0;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * 110, cy + Math.sin(a) * 110);
+          ctx.lineTo(cx + Math.cos(a) * 455, cy + Math.sin(a) * 455);
+          ctx.strokeStyle = isCardinal ? 'rgba(251, 191, 36, 0.42)' : 'rgba(148, 163, 184, 0.12)';
+          ctx.lineWidth = isCardinal ? 3 : 1.5;
+          ctx.stroke();
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      const plazaTex = createObservatoryFloorTexture();
+      const plazaMat = new THREE.MeshStandardMaterial({
+        map: plazaTex,
+        emissiveMap: plazaTex,
+        emissive: new THREE.Color(0xfbbf24),
+        emissiveIntensity: 0.28,
+        roughness: 0.34,
+        metalness: 0.62
+      });
+
+      // Expansive 48m-Wide Circular Celestial Terrace suspended over the ocean
+      const mainTerrace = new THREE.Mesh(new THREE.CylinderGeometry(24, 24.6, 0.35, 72), plazaMat);
+      mainTerrace.position.set(0, -0.175, -24);
+      mainTerrace.receiveShadow = true;
+      scene.add(mainTerrace);
+
+      // Perimeter Glass & Gold-Capped Observation Railing around Terrace
+      const postMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.8 });
+      const goldTrimMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      const railGlassMat = new THREE.MeshPhysicalMaterial({
+        color: 0x7dd3fc,
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.1
+      });
+
+      const perimeterGlass = new THREE.Mesh(
+        new THREE.CylinderGeometry(23.85, 23.85, 0.95, 72, 1, true),
+        railGlassMat
+      );
+      perimeterGlass.position.set(0, 0.48, -24);
+      scene.add(perimeterGlass);
+
+      const perimeterTopRail = new THREE.Mesh(
+        new THREE.TorusGeometry(23.85, 0.045, 10, 72),
+        goldTrimMat
+      );
+      perimeterTopRail.rotation.x = Math.PI / 2;
+      perimeterTopRail.position.set(0, 0.96, -24);
+      scene.add(perimeterTopRail);
+
+      for (let i = 0; i < 18; i++) {
+        const ang = (i / 18) * Math.PI * 2;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.98, 0.1), postMat);
+        post.position.set(Math.cos(ang) * 23.85, 0.49, -24 + Math.sin(ang) * 23.85);
+        scene.add(post);
+      }
+
+      // =========================================================================
+      // 5. FOUR INTERACTIVE 3D STATIONS + KOMBUCHA EASTER EGG
+      // =========================================================================
+      const interactiveObjects = [];
+
+      // -------------------------------------------------------------------------
+      // STATION 1: CELESTIAL OBSERVATORY & 36-CLOCK HARMONIC ARRAY (0, 0, -24)
+      // -------------------------------------------------------------------------
+      const centerArrayGroup = new THREE.Group();
+      centerArrayGroup.position.set(0, 2.75, -24);
+      scene.add(centerArrayGroup);
+
+      // Monumental Stepped Pedestal Base
+      const centerPlinth = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.4, 3.9, 0.28, 36),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.7 })
+      );
+      centerPlinth.position.set(0, 0.14, -24);
+      scene.add(centerPlinth);
+
+      // Outer 36-Clock Orbital Ring (Radius 3.1m)
+      const clockOrbitRing = new THREE.Mesh(
+        new THREE.TorusGeometry(3.1, 0.04, 14, 72),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.78 })
+      );
+      centerArrayGroup.add(clockOrbitRing);
+
+      // 36 Synchronized Orbital Clock Nodes arranged in 3-and-9 Harmonic Geometry
+      const clockNodes = [];
+      for (let i = 0; i < 36; i++) {
+        const angle = Math.PI / 2 - (i / 36) * Math.PI * 2; // 0 index anchored at 12 o'clock (top)
+        const isNineNode = i % 9 === 0;
+        const isThreeNode = i % 3 === 0;
+
+        const nodeGroup = new THREE.Group();
+        nodeGroup.position.set(Math.cos(angle) * 3.1, Math.sin(angle) * 3.1, 0);
+
+        const discGeo = new THREE.CylinderGeometry(
+          isNineNode ? 0.22 : isThreeNode ? 0.16 : 0.12,
+          isNineNode ? 0.22 : isThreeNode ? 0.16 : 0.12,
+          0.04,
+          18
+        );
+        discGeo.rotateX(Math.PI / 2);
+        const discMat = new THREE.MeshStandardMaterial({
+          color: isNineNode ? 0xfbbf24 : isThreeNode ? 0x38bdf8 : 0x1e293b,
+          emissive: isNineNode ? 0xf59e0b : isThreeNode ? 0x0284c7 : 0x0f172a,
+          emissiveIntensity: isNineNode ? 0.75 : 0.45,
+          roughness: 0.25,
+          metalness: 0.8
+        });
+        const discMesh = new THREE.Mesh(discGeo, discMat);
+        nodeGroup.add(discMesh);
+
+        // Miniature Synchronized Clock Hand on each of the 36 Nodes
+        const handMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.02, isNineNode ? 0.16 : 0.1, 0.05),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        handMesh.position.y = isNineNode ? 0.06 : 0.04;
+        nodeGroup.add(handMesh);
+
+        centerArrayGroup.add(nodeGroup);
+        clockNodes.push({ nodeGroup, handMesh, index: i });
+      }
+
+      // Inner 26-Hour + Dual Apex Gimbal Ring (Radius 2.15m)
+      const inner26Ring = new THREE.Mesh(
+        new THREE.TorusGeometry(2.15, 0.035, 14, 64),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+      );
+      centerArrayGroup.add(inner26Ring);
+
+      // Central Bruce Cathie Space-Time Harmonic Sphere & 3×9 Toroidal Core
+      const harmonicCoreMat = new THREE.MeshStandardMaterial({
+        color: 0xfbbf24,
+        emissive: 0xd97706,
+        emissiveIntensity: 0.65,
+        roughness: 0.18,
+        metalness: 0.85
+      });
+      const harmonicCoreKnot = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(0.88, 0.22, 128, 24, 3, 9),
+        harmonicCoreMat
+      );
+      centerArrayGroup.add(harmonicCoreKnot);
+
+      const cathieCage = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.42, 1),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.42 })
+      );
+      centerArrayGroup.add(cathieCage);
+
+      // Hit Sphere for Center Array
+      const centerHitSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(3.2, 16, 16),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      centerHitSphere.userData = { stationKey: 'observatory' };
+      centerArrayGroup.add(centerHitSphere);
+      interactiveObjects.push(centerHitSphere);
+
+      // -------------------------------------------------------------------------
+      // STATION 2: TOROIDAL & MULTIDIMENSIONAL EARTH OBSERVATORY (-18, 0, -28)
+      // -------------------------------------------------------------------------
+      const earthPlinth = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.1, 2.35, 0.22, 32),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.7 })
+      );
+      earthPlinth.position.set(-18, 0.11, -28);
+      scene.add(earthPlinth);
+
+      const earthGroup = new THREE.Group();
+      earthGroup.position.set(-18, 2.35, -28);
+      scene.add(earthGroup);
+
+      // Inner Planetary Sphere
+      const earthSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.05, 32, 24),
+        new THREE.MeshStandardMaterial({
+          color: 0x0369a1,
+          emissive: 0x0c4a6e,
+          emissiveIntensity: 0.55,
+          roughness: 0.3,
+          metalness: 0.5
+        })
+      );
+      earthGroup.add(earthSphere);
+
+      // Harmonic Latitude/Longitude Grid Overlay (Toggleable)
+      let earthHarmonicOverlayVisible = true;
+      const earthWireGrid = new THREE.Mesh(
+        new THREE.SphereGeometry(1.08, 24, 18),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.55 })
+      );
+      earthGroup.add(earthWireGrid);
+
+      // Toroidal Polar Vortex Field Lines (Nested Torus Rings showing toroidal flux)
+      const toroidalFieldGroup = new THREE.Group();
+      for (let t = 0; t < 6; t++) {
+        const torus = new THREE.Mesh(
+          new THREE.TorusGeometry(0.88, 0.018, 10, 48),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.65 })
+        );
+        torus.position.x = Math.cos((t / 6) * Math.PI * 2) * 0.52;
+        torus.position.z = Math.sin((t / 6) * Math.PI * 2) * 0.52;
+        torus.rotation.y = (t / 6) * Math.PI * 2;
+        toroidalFieldGroup.add(torus);
+      }
+      earthGroup.add(toroidalFieldGroup);
+
+      const earthHitSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.65, 16, 16),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      earthHitSphere.userData = { stationKey: 'earth' };
+      earthGroup.add(earthHitSphere);
+      interactiveObjects.push(earthHitSphere);
+
+      // -------------------------------------------------------------------------
+      // STATION 3: DENIRO 9 & SOVEREIGN CONSTELLATION NEXUS (+18, 0, -28)
+      // -------------------------------------------------------------------------
+      const nexusPlinth = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.1, 2.35, 0.22, 32),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.7 })
+      );
+      nexusPlinth.position.set(18, 0.11, -28);
+      scene.add(nexusPlinth);
+
+      const nexusGroup = new THREE.Group();
+      nexusGroup.position.set(18, 2.35, -28);
+      scene.add(nexusGroup);
+
+      // Central Sovereign Ledger Crystal (Octahedron)
+      const ledgerCrystalMat = new THREE.MeshStandardMaterial({
+        color: 0x34d399,
+        emissive: 0x059669,
+        emissiveIntensity: 0.65,
+        roughness: 0.15,
+        metalness: 0.85
+      });
+      const ledgerCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), ledgerCrystalMat);
+      nexusGroup.add(ledgerCrystal);
+
+      // 9 Orbiting Peer & Harmony Note Nodes
+      const nexusNodes = [];
+      const nexusLinesPoints = [];
+      for (let n = 0; n < 9; n++) {
+        const phi = Math.acos(-1 + (2 * n) / 9);
+        const theta = Math.sqrt(9 * Math.PI) * phi;
+        const r = 1.42;
+        const pos = new THREE.Vector3(
+          r * Math.cos(theta) * Math.sin(phi),
+          r * Math.sin(theta) * Math.sin(phi),
+          r * Math.cos(phi)
+        );
+        const nodeMat = new THREE.MeshStandardMaterial({
+          color: n % 3 === 0 ? 0xfbbf24 : 0x38bdf8,
+          emissive: n % 3 === 0 ? 0xd97706 : 0x0284c7,
+          emissiveIntensity: 0.65
+        });
+        const nodeMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 1), nodeMat);
+        nodeMesh.position.copy(pos);
+        nexusGroup.add(nodeMesh);
+        nexusNodes.push(nodeMesh);
+
+        nexusLinesPoints.push(new THREE.Vector3(0, 0, 0), pos);
+      }
+
+      const nexusLatticeMat = new THREE.LineBasicMaterial({
+        color: 0x34d399,
+        transparent: true,
+        opacity: 0.68
+      });
+      const nexusLattice = new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(nexusLinesPoints),
+        nexusLatticeMat
+      );
+      nexusGroup.add(nexusLattice);
+
+      let ledgerPulseStrength = 0;
+      function triggerLedgerPulse() {
+        ledgerPulseStrength = 1.0;
+      }
+
+      const nexusHitSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.65, 16, 16),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      nexusHitSphere.userData = { stationKey: 'nexus' };
+      nexusGroup.add(nexusHitSphere);
+      interactiveObjects.push(nexusHitSphere);
+
+      // -------------------------------------------------------------------------
+      // STATION 4: THE TRI-PORTAL BRIDGE ARCHWAYS (0, 0, -10)
+      // -------------------------------------------------------------------------
+      function createPortalArchway(xPos, zPos, rimColorHex, titleText, domainText, targetUrl) {
+        const pGroup = new THREE.Group();
+        pGroup.position.set(xPos, 0, zPos);
+
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-1.35, 0, 0),
+          new THREE.Vector3(-1.35, 2.05, 0),
+          new THREE.Vector3(-0.8, 2.85, 0),
+          new THREE.Vector3(0, 3.08, 0),
+          new THREE.Vector3(0.8, 2.85, 0),
+          new THREE.Vector3(1.35, 2.05, 0),
+          new THREE.Vector3(1.35, 0, 0)
+        ]);
+
+        const frame = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 28, 0.1, 10, false),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.8 })
+        );
+        pGroup.add(frame);
+
+        const glow = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 28, 0.028, 8, false),
+          new THREE.MeshBasicMaterial({ color: rimColorHex })
+        );
+        glow.scale.set(0.96, 0.97, 1);
+        pGroup.add(glow);
+
+        const veilMat = new THREE.MeshBasicMaterial({
+          color: rimColorHex,
+          transparent: true,
+          opacity: 0.18,
+          side: THREE.DoubleSide
+        });
+        const veil = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.9), veilMat);
+        veil.position.set(0, 1.48, 0);
+        veil.userData = { stationKey: 'portals', portalUrl: targetUrl };
+        pGroup.add(veil);
+        interactiveObjects.push(veil);
+
+        // Banner Sign above Archway
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = 'rgba(7, 13, 26, 0.92)';
+        ctx.fillRect(0, 0, 512, 128);
+        ctx.strokeStyle = '#' + rimColorHex.toString(16).padStart(6, '0');
+        ctx.lineWidth = 4;
+        ctx.strokeRect(4, 4, 504, 120);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(titleText, 256, 54);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '18px monospace';
+        ctx.fillText(domainText, 256, 92);
+
+        const banner = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.4, 0.6),
+          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true })
+        );
+        banner.position.set(0, 3.55, 0);
+        banner.rotation.y = Math.PI; // Faces north toward the center of the observatory
+        pGroup.add(banner);
+
+        scene.add(pGroup);
+      }
+
+      createPortalArchway(-3.2, -10, 0x38bdf8, 'BEACHFRONT STOREFRONT', 'fluidmotiontv.site', 'https://fluidmotiontv.site');
+      createPortalArchway(3.2, -10, 0x34d399, 'TECH SANCTUARY LAB', 'fluidmotiontv.tech', 'https://fluidmotiontv.tech');
+
+      // -------------------------------------------------------------------------
+      // PRESERVED EASTER EGG: KOMBUCHA BOTTLE ON OBSERVATION PEDESTAL
+      // -------------------------------------------------------------------------
+      const kPedestalGroup = new THREE.Group();
+      kPedestalGroup.position.set(-7.5, 0, -42.5);
+
+      const kStand = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.38, 0.88, 20),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.7 })
+      );
+      kStand.position.y = 0.44;
+      kPedestalGroup.add(kStand);
+
+      const kBottleMat = new THREE.MeshPhysicalMaterial({
+        color: 0xd97706,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.48,
+        roughness: 0.14,
+        transmission: 0.45
+      });
+      const kBody = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.075, 0.25, 16), kBottleMat);
+      kBody.position.y = 1.01;
+      kPedestalGroup.add(kBody);
+
+      const kNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.055, 0.11, 16), kBottleMat);
+      kNeck.position.y = 1.18;
+      kPedestalGroup.add(kNeck);
+
+      [kBody, kNeck].forEach((m) => {
+        m.userData = { stationKey: 'kombucha' };
+        interactiveObjects.push(m);
+      });
+      scene.add(kPedestalGroup);
+
+      // -------------------------------------------------------------------------
+      // PULSING CONCENTRIC FLOOR WAYPOINT RINGS
+      // -------------------------------------------------------------------------
+      const floorRings = [];
+      Object.entries(D9_WAYPOINTS).forEach(([key, wp]) => {
+        const rGroup = new THREE.Group();
+        rGroup.position.set(...wp.ringPos);
+
+        const ringMesh = new THREE.Mesh(
+          new THREE.RingGeometry(0.55, 0.68, 36),
+          new THREE.MeshBasicMaterial({
+            color: key === 'observatory' ? 0xfbbf24 : 0x38bdf8,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.72
+          })
+        );
+        ringMesh.rotation.x = -Math.PI / 2;
+        rGroup.add(ringMesh);
+
+        const hitDisc = new THREE.Mesh(
+          new THREE.CircleGeometry(0.78, 24),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitDisc.rotation.x = -Math.PI / 2;
+        hitDisc.userData = { waypointKey: key };
+        interactiveObjects.push(hitDisc);
+        rGroup.add(hitDisc);
+
+        scene.add(rGroup);
+        floorRings.push({ ringMesh, phase: floorRings.length * 0.85 });
+      });
+
+      // =========================================================================
+      // 6. SMOOTH CAMERA GLIDING & INTERACTIVE INSPECTOR DRAWER
+      // =========================================================================
+      let isGliding = false;
+      const desiredCamPos = new THREE.Vector3(...D9_WAYPOINTS.observatory.camPos);
+      const desiredTarget = new THREE.Vector3(...D9_WAYPOINTS.observatory.target);
+      let desiredFov = D9_WAYPOINTS.observatory.fov;
+      let clockOrbitSpeedMultiplier = 1.0;
+
+      const zoneTitleEl = document.getElementById('zone-title');
+      const zoneSubtitleEl = document.getElementById('zone-subtitle');
+      const waypointBtns = document.querySelectorAll('.waypoint-btn');
+
+      function goToWaypoint(key) {
+        const wp = D9_WAYPOINTS[key];
+        if (!wp) return;
+        desiredCamPos.set(...wp.camPos);
+        desiredTarget.set(...wp.target);
+        desiredFov = wp.fov;
+        isGliding = true;
+
+        zoneTitleEl.textContent = wp.label;
+        zoneSubtitleEl.textContent = wp.subtitle;
+
+        waypointBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.waypoint === key);
+        });
+      }
+
+      waypointBtns.forEach((btn) => {
+        btn.addEventListener('click', () => goToWaypoint(btn.dataset.waypoint));
+      });
+
+      controls.addEventListener('start', () => {
+        isGliding = false;
+      });
+
+      // Inspector Drawer Controls
+      const inspectorDrawer = document.getElementById('inspector-drawer');
+      const drawerBadge = document.getElementById('drawer-badge');
+      const drawerTitle = document.getElementById('drawer-title');
+      const drawerBody = document.getElementById('drawer-body');
+
+      function openDrawer() {
+        inspectorDrawer.classList.remove('drawer-hidden');
+        inspectorDrawer.classList.add('drawer-visible');
+      }
+
+      function closeDrawer() {
+        inspectorDrawer.classList.remove('drawer-visible');
+        inspectorDrawer.classList.add('drawer-hidden');
+      }
+
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      document.getElementById('d9-clock-pill').addEventListener('click', () => openStationInspector('observatory'));
+
+      function openStationInspector(stationKey) {
+        if (stationKey === 'observatory') {
+          const live = calculateDragon9Time(new Date());
+          drawerBadge.textContent = '36-Clock Harmonic Chronometry';
+          drawerTitle.textContent = 'Dragon 9 Temporal Observatory';
+          drawerBody.innerHTML = `
+            <div class="rounded-2xl bg-amber-400/10 border border-amber-400/35 p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Live Dragon 9 Reading</span>
+                <span class="font-display font-bold text-sm text-white">${live.shortDisplay}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Centered symmetrically at <strong>12</strong>, the Dragon 9 chronometer divides the 1,440-minute solar day into <strong>26 operational hours of 54 minutes</strong> (1,404 minutes) plus <strong>two 18-minute Apex windows</strong> at midday (11:51–12:09) and midnight (23:51–00:09).
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider">36-Clock Orbital Harmonic Speed</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button data-speed="0.25" class="speed-btn py-2.5 rounded-xl ${clockOrbitSpeedMultiplier === 0.25 ? 'bg-amber-400/30 border-amber-300 text-white font-bold' : 'bg-white/5 border-white/10 text-slate-300'} border text-xs font-display cursor-pointer">
+                  0.25× Calm
+                </button>
+                <button data-speed="1" class="speed-btn py-2.5 rounded-xl ${clockOrbitSpeedMultiplier === 1 ? 'bg-amber-400/30 border-amber-300 text-white font-bold' : 'bg-white/5 border-white/10 text-slate-300'} border text-xs font-display cursor-pointer">
+                  1.0× Harmonic
+                </button>
+                <button data-speed="3" class="speed-btn py-2.5 rounded-xl ${clockOrbitSpeedMultiplier === 3 ? 'bg-amber-400/30 border-amber-300 text-white font-bold' : 'bg-white/5 border-white/10 text-slate-300'} border text-xs font-display cursor-pointer">
+                  3.0× Vortex
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2">
+              <h4 class="font-display font-bold text-sm text-white">Bruce Cathie Space-Time Harmonics</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                The 36 perimeter clock dials resonate in 3-and-9 symmetry around the central 432 Hz / 528 Hz geometric knot, aligning natural circadian flow with planetary harmonic ratios.
+              </p>
+            </div>
+          `;
+          openDrawer();
+          drawerBody.querySelectorAll('.speed-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              clockOrbitSpeedMultiplier = parseFloat(btn.dataset.speed);
+              openStationInspector('observatory');
+            });
+          });
+          return;
+        }
+
+        if (stationKey === 'earth') {
+          drawerBadge.textContent = 'Planetary Grid Geometry';
+          drawerTitle.textContent = 'Toroidal Earth Observatory';
+          drawerBody.innerHTML = `
+            <div class="rounded-2xl bg-sky-400/10 border border-sky-400/30 p-4 space-y-2">
+              <p class="text-xs font-semibold text-sky-300 uppercase tracking-wider">Multidimensional Toroidal Field</p>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Visualizes Earth's nested toroidal electromagnetic flux lines, polar vortex dynamics, and harmonic ley-line intersections across the Southern Ocean and West Coast of New Zealand.
+              </p>
+            </div>
+
+            <button id="toggle-earth-grid-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-400 to-amber-300 text-slate-950 font-display font-bold text-xs shadow cursor-pointer">
+              ${earthHarmonicOverlayVisible ? 'Hide Harmonic Grid & Torus Overlay' : 'Show Harmonic Grid & Torus Overlay'}
+            </button>
+
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2">
+              <h4 class="font-display font-bold text-sm text-white">Harmonic Latitude & Meridian Nodes</h4>
+              <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+                <li>Polar vortex energy circulation through central axis</li>
+                <li>36-degree longitudinal harmonic grid resonance</li>
+                <li>Coastal West Coast / Tauranganui magnetic observation point</li>
+              </ul>
+            </div>
+          `;
+          openDrawer();
+          document.getElementById('toggle-earth-grid-btn').addEventListener('click', () => {
+            earthHarmonicOverlayVisible = !earthHarmonicOverlayVisible;
+            earthWireGrid.visible = earthHarmonicOverlayVisible;
+            toroidalFieldGroup.visible = earthHarmonicOverlayVisible;
+            openStationInspector('earth');
+          });
+          return;
+        }
+
+        if (stationKey === 'nexus') {
+          drawerBadge.textContent = 'Sovereign Value & Peer Mesh';
+          drawerTitle.textContent = 'Deniro 9 & Sovereign Constellation';
+          drawerBody.innerHTML = `
+            <div class="rounded-2xl bg-emerald-400/10 border border-emerald-400/30 p-4 space-y-2">
+              <p class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">SHA-256 Hash-Chained Harmony Notes</p>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                The <strong>Deniro 9</strong> sovereign ledger links local peer nodes via cryptographic SHA-256 hash chains and lightweight WebSocket constellation broadcasting—resilient across Linux and mobile Termux hardware.
+              </p>
+            </div>
+
+            <button id="pulse-ledger-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-display font-bold text-xs shadow cursor-pointer">
+              ⚡ Pulse Block & Verify Constellation Chain
+            </button>
+
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2">
+              <h4 class="font-display font-bold text-sm text-white">Constellation Architecture</h4>
+              <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+                <li><strong>Harmony Notes:</strong> Immutable local-first ledger entries verified across 9 peer nodes.</li>
+                <li><strong>Zero Central Bottleneck:</strong> Direct WebSocket & LAN synchronization without cloud lock-in.</li>
+              </ul>
+            </div>
+          `;
+          openDrawer();
+          document.getElementById('pulse-ledger-btn').addEventListener('click', () => {
+            triggerLedgerPulse();
+          });
+          return;
+        }
+
+        if (stationKey === 'portals') {
+          drawerBadge.textContent = 'Unified 3×3 Spatial Network';
+          drawerTitle.textContent = 'Tri-Portal Bridge Archways';
+          drawerBody.innerHTML = `
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-3">
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Travel seamlessly across all three domains of the <strong>Fluid Motion TV • Dragon 9</strong> constellation:
+              </p>
+
+              <a
+                href="https://fluidmotiontv.site"
+                class="block w-full py-3 px-4 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-400/45 text-white font-display font-bold text-xs transition"
+              >
+                1. Beachfront Storefront & FlowTouch Surf (fluidmotiontv.site) →
+              </a>
+
+              <a
+                href="https://fluidmotiontv.tech"
+                class="block w-full py-3 px-4 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-400/45 text-white font-display font-bold text-xs transition"
+              >
+                2. Coastal Tech Sanctuary Lab (fluidmotiontv.tech) →
+              </a>
+
+              <div class="py-2.5 px-4 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-200 font-display font-semibold text-xs">
+                3. Dragon 9 Temporal & Harmonic Sanctuary (You are here)
+              </div>
+            </div>
+          `;
+          openDrawer();
+        }
+      }
+
+      // Raycasting for Click/Tap on 3D Monuments, Portals, Floor Rings & Kombucha
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let pointerDownPos = { x: 0, y: 0 };
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      });
+
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist > 6) return;
+
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(interactiveObjects, false);
+        if (hits.length === 0) return;
+
+        const data = hits[0].object.userData;
+        if (data.waypointKey) {
+          goToWaypoint(data.waypointKey);
+        } else if (data.stationKey === 'kombucha') {
+          showKombuchaToast();
+        } else if (data.stationKey) {
+          goToWaypoint(data.stationKey);
+          openStationInspector(data.stationKey);
+        }
+      });
+
+      // Kombucha Toast Modal
+      const kombuchaToast = document.getElementById('kombucha-toast');
+      let kombuchaTimer = null;
+      function showKombuchaToast() {
+        kombuchaToast.classList.remove('hidden');
+        kombuchaToast.classList.add('toast-enter');
+        clearTimeout(kombuchaTimer);
+        kombuchaTimer = setTimeout(() => {
+          kombuchaToast.classList.add('hidden');
+        }, 6500);
+      }
+      document.getElementById('close-kombucha-btn').addEventListener('click', () => {
+        kombuchaToast.classList.add('hidden');
+      });
+
+      // =========================================================================
+      // 7. 432 HZ / 528 HZ AUDIO ENGINE (LOCAL MP3 + PYTHAGOREAN RHYTHMIC PULSE)
+      // =========================================================================
+      // Strictly NO continuous drone tones, NO mic reactivity, NO Spotify.
+      let currentTrackIdx = 0;
+      let isPlaying = false;
+      let usingSynthFallback = false;
+      let audioCtx = null;
+      let analyser = null;
+      let freqData = null;
+      let synthStepTimer = null;
+      let synthStep = 0;
+      let synthPulseEnergy = 0;
+
+      const htmlAudio = new Audio();
+      htmlAudio.crossOrigin = 'anonymous';
+      htmlAudio.preload = 'none';
+
+      const playBtn = document.getElementById('audio-play-btn');
+      const nextBtn = document.getElementById('audio-next-btn');
+      const playIcon = document.getElementById('play-icon');
+      const pauseIcon = document.getElementById('pause-icon');
+      const trackTitleEl = document.getElementById('track-title');
+      const trackModeBadge = document.getElementById('track-mode-badge');
+      const eqBars = document.getElementById('eq-bars');
+
+      function initAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+
+          try {
+            const mediaSource = audioCtx.createMediaElementSource(htmlAudio);
+            mediaSource.connect(analyser);
+            analyser.connect(audioCtx.destination);
+          } catch (_) {
+            // Safe fallback if already connected
+          }
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      // Rhythmic 432 Hz & 528 Hz Pythagorean Bass & Chord Pulse (Zero Drone)
+      function triggerHarmonicStep(track) {
+        if (!audioCtx || !isPlaying) return;
+        const now = audioCtx.currentTime;
+        const stepInBar = synthStep % 8;
+        synthStep++;
+
+        if ([0, 3, 4, 6].includes(stepInBar)) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const ratios = [1, 1, 1.5, 1.3333];
+          const freq = track.rootHz * ratios[stepInBar % ratios.length];
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.52, now + 0.22);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+          osc.connect(gain);
+          gain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+          synthPulseEnergy = 0.95;
+        }
+
+        if (stepInBar === 2 || stepInBar === 6) {
+          [432, 528, 648].forEach((hz) => {
+            const stab = audioCtx.createOscillator();
+            const sGain = audioCtx.createGain();
+            stab.type = 'sine';
+            stab.frequency.setValueAtTime(hz, now);
+            sGain.gain.setValueAtTime(0.001, now);
+            sGain.gain.linearRampToValueAtTime(0.055, now + 0.012);
+            sGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+
+            stab.connect(sGain);
+            sGain.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            stab.start(now);
+            stab.stop(now + 0.2);
+          });
+          synthPulseEnergy = Math.max(synthPulseEnergy, 0.72);
+        }
+      }
+
+      function startSynthFallback() {
+        stopSynthFallback();
+        usingSynthFallback = true;
+        const track = AUDIO_TRACKS[currentTrackIdx];
+        trackModeBadge.textContent = '432 Hz / 528 Hz Pulse';
+        const stepMs = (60 / track.bpm / 2) * 1000;
+        triggerHarmonicStep(track);
+        synthStepTimer = setInterval(() => triggerHarmonicStep(track), stepMs);
+      }
+
+      function stopSynthFallback() {
+        if (synthStepTimer) {
+          clearInterval(synthStepTimer);
+          synthStepTimer = null;
+        }
+        usingSynthFallback = false;
+      }
+
+      function updatePlayerUI() {
+        const track = AUDIO_TRACKS[currentTrackIdx];
+        trackTitleEl.textContent = track.title;
+        playIcon.classList.toggle('hidden', isPlaying);
+        pauseIcon.classList.toggle('hidden', !isPlaying);
+        eqBars.classList.toggle('eq-paused', !isPlaying);
+        if (!isPlaying) {
+          trackModeBadge.textContent = '432 Hz / 528 Hz Paused';
+        }
+      }
+
+      async function playCurrentTrack() {
+        initAudioContext();
+        stopSynthFallback();
+        const track = AUDIO_TRACKS[currentTrackIdx];
+        trackTitleEl.textContent = track.title;
+        isPlaying = true;
+        updatePlayerUI();
+
+        try {
+          htmlAudio.src = track.src;
+          await htmlAudio.play();
+          trackModeBadge.textContent = '432 Hz Local Deck';
+        } catch (_) {
+          startSynthFallback();
+        }
+      }
+
+      function pausePlayback() {
+        isPlaying = false;
+        htmlAudio.pause();
+        stopSynthFallback();
+        updatePlayerUI();
+      }
+
+      playBtn.addEventListener('click', () => {
+        if (isPlaying) {
+          pausePlayback();
+        } else {
+          playCurrentTrack();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        currentTrackIdx = (currentTrackIdx + 1) % AUDIO_TRACKS.length;
+        if (isPlaying) {
+          playCurrentTrack();
+        } else {
+          updatePlayerUI();
+          trackModeBadge.textContent = '432 Hz / 528 Hz Ready';
+        }
+      });
+
+      htmlAudio.addEventListener('ended', () => {
+        currentTrackIdx = (currentTrackIdx + 1) % AUDIO_TRACKS.length;
+        playCurrentTrack();
+      });
+
+      function getAudioEnergy() {
+        if (!isPlaying) return 0.14;
+        if (usingSynthFallback) {
+          synthPulseEnergy *= 0.91;
+          return Math.max(0.18, synthPulseEnergy);
+        }
+        if (analyser && freqData) {
+          analyser.getByteFrequencyData(freqData);
+          let sum = 0;
+          for (let i = 0; i < 12; i++) sum += freqData[i];
+          return Math.max(0.16, sum / (12 * 255));
+        }
+        return 0.25;
+      }
+
+      // =========================================================================
+      // 8. ANIMATION LOOP & RESPONSIVE RESIZING
+      // =========================================================================
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+        const energy = getAudioEnergy();
+
+        // Ocean Shader Update
+        oceanMat.uniforms.uTime.value = elapsed;
+        oceanMat.uniforms.uEnergy.value = energy;
+
+        // Smooth Damped Waypoint Gliding
+        if (isGliding) {
+          camera.position.lerp(desiredCamPos, 0.055);
+          controls.target.lerp(desiredTarget, 0.055);
+          if (Math.abs(camera.fov - desiredFov) > 0.05) {
+            camera.fov = THREE.MathUtils.lerp(camera.fov, desiredFov, 0.06);
+            camera.updateProjectionMatrix();
+          }
+          if (
+            camera.position.distanceTo(desiredCamPos) < 0.04 &&
+            controls.target.distanceTo(desiredTarget) < 0.04
+          ) {
+            isGliding = false;
+          }
+        }
+
+        // Station 1: 36-Clock Harmonic Array & Bruce Cathie Core
+        const coreScale = 1 + energy * 0.34;
+        harmonicCoreKnot.scale.lerp(new THREE.Vector3(coreScale, coreScale, coreScale), 0.18);
+        harmonicCoreKnot.rotation.y = elapsed * 0.38 * clockOrbitSpeedMultiplier;
+        harmonicCoreKnot.rotation.x = Math.sin(elapsed * 0.45) * 0.25;
+        harmonicCoreMat.emissiveIntensity = 0.5 + energy * 1.4;
+
+        cathieCage.rotation.y = -elapsed * 0.22 * clockOrbitSpeedMultiplier;
+        inner26Ring.rotation.z = elapsed * 0.16 * clockOrbitSpeedMultiplier;
+
+        clockNodes.forEach((cn) => {
+          cn.handMesh.rotation.z = -elapsed * (0.6 + (cn.index % 9) * 0.08) * clockOrbitSpeedMultiplier;
+        });
+
+        // Station 2: Toroidal Earth Observatory Rotation
+        earthSphere.rotation.y = elapsed * 0.18;
+        earthWireGrid.rotation.y = elapsed * 0.18;
+        toroidalFieldGroup.rotation.y = -elapsed * 0.25;
+
+        // Station 3: Deniro 9 Sovereign Constellation & Pulse Decay
+        if (ledgerPulseStrength > 0.01) {
+          ledgerPulseStrength *= 0.93;
+        }
+        const crystalScale = 1 + ledgerPulseStrength * 0.45 + energy * 0.16;
+        ledgerCrystal.scale.setScalar(crystalScale);
+        ledgerCrystal.rotation.y = elapsed * 0.55;
+        ledgerCrystalMat.emissiveIntensity = 0.55 + ledgerPulseStrength * 1.8;
+        nexusLatticeMat.opacity = 0.52 + ledgerPulseStrength * 0.48;
+        nexusGroup.rotation.y = elapsed * 0.24;
+
+        // Pulse Floor Waypoint Rings
+        floorRings.forEach((fr) => {
+          const pulse = 1 + Math.sin(elapsed * 2.4 + fr.phase) * 0.08;
+          fr.ringMesh.scale.set(pulse, pulse, 1);
+        });
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      window.addEventListener('load', () => {
+        const veil = document.getElementById('loader-veil');
+        if (veil) {
+          veil.style.opacity = '0';
+          setTimeout(() => veil.remove(), 700);
+        }
+        animate();
+      });
+    })();
+  </script>
+</body>
+</html>

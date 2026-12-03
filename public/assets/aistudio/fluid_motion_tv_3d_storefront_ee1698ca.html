@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FLUID MOTION TV — West Coast, New Zealand • Tauranganui (Tono Beach)</title>
+  <meta name="description" content="Fluid Motion TV interactive 3D spatial storefront and FlowTouch 3D showroom — West Coast, New Zealand • Tauranganui (Tono Beach)." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(10, 18, 30, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #07111e;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Fullscreen WebGL Canvas */
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Glassmorphic HUD Surfaces */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-pill {
+      background: rgba(12, 22, 38, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-pill:hover {
+      background: rgba(24, 42, 68, 0.78);
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .glass-pill.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(245, 158, 11, 0.22));
+      border-color: rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Custom Scrollbar inside Drawers */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* Audio Visualizer Bars */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqPulse 0.9s ease-in-out infinite;
+    }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.25);
+    }
+
+    /* Smooth Drawer Transitions */
+    .drawer-panel {
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+    }
+    .drawer-hidden {
+      transform: translateX(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .drawer-visible {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Subtle Toast Animation */
+    .toast-enter {
+      animation: toastSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <div id="webgl-container" aria-label="Fluid Motion TV 3D Coastal Storefront"></div>
+
+  <!-- Initial Non-Blocking Loader Veil -->
+  <div id="loader-veil" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060f1c] transition-opacity duration-700">
+    <div class="w-12 h-12 rounded-2xl border-2 border-sky-400/30 border-t-sky-400 animate-spin mb-4"></div>
+    <p class="font-display text-sm tracking-[0.25em] uppercase text-sky-300">Fluid Motion TV</p>
+    <p class="text-xs text-slate-400 mt-1">Opening West Coast Horizon...</p>
+  </div>
+
+  <!-- TOP HUD BAR: Brand Identity & Quick Store Trigger -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-5 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-start justify-between gap-3">
+      <!-- Brand Identity Pill -->
+      <div class="glass-panel rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 pointer-events-auto flex items-center gap-3.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400/30 to-amber-400/25 border border-sky-300/40 flex items-center justify-center shrink-0">
+          <!-- Custom SVG Wave Emblem -->
+          <svg class="w-5 h-5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 5-3 7.5 0" stroke-linecap="round" />
+            <path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 5-3 7.5 0" stroke-linecap="round" opacity="0.6" />
+            <circle cx="12" cy="6" r="2" fill="currentColor" class="text-amber-300" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-sm sm:text-base tracking-wider text-white">FLUID MOTION TV</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-400/15 text-sky-300 border border-sky-400/30">
+              432 Hz LIVE
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300/90 tracking-wide">
+            West Coast, New Zealand • Tauranganui (Tono Beach)
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Zone Indicator + Publications Drawer Toggle -->
+      <div class="flex items-center gap-2.5 pointer-events-auto ml-auto sm:ml-0">
+        <!-- Active Zone Readout (Desktop/Tablet) -->
+        <div class="hidden md:flex glass-panel rounded-2xl px-4 py-2.5 items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div>
+            <p id="zone-title" class="text-xs font-semibold text-white leading-tight">Foyer Tunnel</p>
+            <p id="zone-subtitle" class="text-[11px] text-slate-300 leading-tight">Step forward onto the coastal deck</p>
+          </div>
+        </div>
+
+        <!-- Publications & Checkout Button -->
+        <button
+          id="open-store-btn"
+          type="button"
+          class="glass-pill rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 flex items-center gap-2.5 text-xs sm:text-sm font-medium text-white cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Publications</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[10px] font-semibold">4</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE HOTSPOT INSPECTION CARD (Appears when clicking a 3D Board or Book) -->
+  <div id="inspect-card" class="fixed top-24 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md glass-panel rounded-2xl p-4 sm:p-5 hidden transition-all">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <span id="inspect-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-400/20 text-sky-300 border border-sky-400/30 mb-1.5">
+          FlowTouch 3D
+        </span>
+        <h3 id="inspect-title" class="font-display text-base sm:text-lg font-bold text-white">Model Title</h3>
+        <p id="inspect-meta" class="text-xs text-amber-300 font-medium mt-0.5">Specification</p>
+      </div>
+      <button id="close-inspect-btn" type="button" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer" aria-label="Close inspection card">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <p id="inspect-desc" class="text-xs sm:text-sm text-slate-200/90 leading-relaxed mt-2.5">
+      Description text goes here.
+    </p>
+    <div id="inspect-actions" class="mt-4 flex items-center justify-end gap-2"></div>
+  </div>
+
+  <!-- BOTTOM HUD: Waypoint Navigation Pills + Compact 432 Hz Audio Deck -->
+  <footer class="fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-5 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-2.5 sm:gap-3">
+
+      <!-- Spacious Waypoint Navigation Bar -->
+      <nav aria-label="3D Storefront Rooms" class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full pb-1 sm:pb-0">
+        <button data-waypoint="welcome" class="waypoint-btn glass-pill active rounded-xl px-3 py-2 sm:px-3.5 sm:py-2 text-xs font-medium text-white whitespace-nowrap cursor-pointer">
+          1. Foyer
+        </button>
+        <button data-waypoint="promenade" class="waypoint-btn glass-pill rounded-xl px-3 py-2 sm:px-3.5 sm:py-2 text-xs font-medium text-white whitespace-nowrap cursor-pointer">
+          2. Beachfront
+        </button>
+        <button data-waypoint="surfShop" class="waypoint-btn glass-pill rounded-xl px-3 py-2 sm:px-3.5 sm:py-2 text-xs font-medium text-white whitespace-nowrap cursor-pointer">
+          3. FlowTouch Surf
+        </button>
+        <button data-waypoint="mediaHub" class="waypoint-btn glass-pill rounded-xl px-3 py-2 sm:px-3.5 sm:py-2 text-xs font-medium text-white whitespace-nowrap cursor-pointer">
+          4. Fluid Motion TV
+        </button>
+        <button data-waypoint="gallery" class="waypoint-btn glass-pill rounded-xl px-3 py-2 sm:px-3.5 sm:py-2 text-xs font-medium text-white whitespace-nowrap cursor-pointer">
+          5. Publications
+        </button>
+      </nav>
+
+      <!-- Compact 432 Hz Local MP3 / Harmonic Synth Deck -->
+      <div class="pointer-events-auto glass-panel rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+        <!-- Play/Pause Trigger -->
+        <button
+          id="audio-play-btn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-500 hover:from-sky-300 hover:to-cyan-400 text-slate-950 flex items-center justify-center shadow-lg shadow-sky-500/25 transition-transform active:scale-95 cursor-pointer shrink-0"
+          aria-label="Play or Pause 432 Hz Audio"
+        >
+          <svg id="play-icon" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="pause-icon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+        </button>
+
+        <!-- Track Title & Visualizer -->
+        <div class="min-w-0 flex-1 sm:w-52">
+          <div class="flex items-center gap-2">
+            <p id="track-title" class="text-xs font-semibold text-white truncate">Raw Power — Raw Proof</p>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="track-mode-badge" class="text-[10px] text-sky-300 font-medium">432 Hz Ready</span>
+            <div id="eq-bars" class="eq-paused flex items-end gap-0.5 h-2.5">
+              <span class="eq-bar w-0.5 h-full bg-sky-400 rounded-full" style="animation-delay: 0.0s"></span>
+              <span class="eq-bar w-0.5 h-full bg-amber-300 rounded-full" style="animation-delay: 0.2s"></span>
+              <span class="eq-bar w-0.5 h-full bg-sky-400 rounded-full" style="animation-delay: 0.4s"></span>
+              <span class="eq-bar w-0.5 h-full bg-emerald-300 rounded-full" style="animation-delay: 0.15s"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Next Track Button -->
+        <button
+          id="audio-next-btn"
+          type="button"
+          class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0"
+          title="Next Track"
+          aria-label="Next Track"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SOVEREIGN PUBLICATIONS & PAYPAL CHECKOUT DRAWER -->
+  <aside
+    id="store-drawer"
+    class="drawer-panel drawer-hidden fixed top-0 right-0 bottom-0 z-30 w-full sm:w-[440px] glass-panel border-l border-white/15 flex flex-col"
+    aria-label="Sovereign Digital Publications Storefront"
+  >
+    <!-- Drawer Header -->
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">Sovereign Digital Editions</span>
+        <h2 class="font-display text-lg font-bold text-white mt-0.5">Fluid Motion Publications</h2>
+      </div>
+      <button
+        id="close-store-btn"
+        type="button"
+        class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer"
+        aria-label="Close Publications Drawer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Catalogue & Harmonic Tier Selector -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5">
+      <!-- Digital Publications List -->
+      <div id="publications-list" class="space-y-3.5"></div>
+
+      <!-- Harmonic 3-and-9 Patronage & Direct Checkout Box -->
+      <div class="rounded-2xl bg-slate-950/60 border border-sky-400/25 p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-display text-sm font-bold text-white">Harmonic 3 & 9 Sovereign Tier</h3>
+            <p class="text-[11px] text-slate-300">Direct NZD contribution or custom edition bundle</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-sky-400/15 text-sky-300 text-[10px] font-semibold">NZD</span>
+        </div>
+
+        <!-- Tier Pills ($3, $9, $18, $27, $54, $108, $270, $540) -->
+        <div id="tier-grid" class="grid grid-cols-4 gap-2"></div>
+
+        <!-- Direct PayPal Checkout Form -->
+        <form
+          id="paypal-tier-form"
+          action="https://www.paypal.com/cgi-bin/webscr"
+          method="post"
+          target="_blank"
+          class="pt-1"
+        >
+          <input type="hidden" name="cmd" value="_xclick" />
+          <input type="hidden" name="business" value="fluidmotion.tv@gmail.com" />
+          <input type="hidden" name="currency_code" value="NZD" />
+          <input type="hidden" id="pp-item-name" name="item_name" value="Fluid Motion TV — Harmonic Tier ($27 NZD)" />
+          <input type="hidden" id="pp-amount" name="amount" value="27.00" />
+          <input type="hidden" name="no_shipping" value="1" />
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-sky-400 hover:brightness-105 text-slate-950 font-display font-bold text-sm shadow-lg shadow-amber-500/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Checkout via PayPal</span>
+            <span id="pp-btn-price" class="px-2 py-0.5 rounded-md bg-slate-950/15 text-xs">$27 NZD</span>
+          </button>
+        </form>
+        <p class="text-[10px] text-center text-slate-400">
+          Verified merchant: <span class="text-slate-200">fluidmotion.tv@gmail.com</span> • Instant digital fulfillment
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- KOMBUCHA EASTER EGG TOAST MODAL -->
+  <div
+    id="kombucha-toast"
+    class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 hidden w-[92%] max-w-md glass-panel border-amber-400/50 rounded-2xl p-4 shadow-2xl"
+    role="status"
+  >
+    <div class="flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-xl shrink-0">
+        🍹
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Secret Deck Nook Found</span>
+          <button id="close-kombucha-btn" type="button" class="text-slate-400 hover:text-white text-xs cursor-pointer">✕</button>
+        </div>
+        <h4 class="font-display font-bold text-sm text-white mt-0.5">Kombucha Easter Egg Discovered!</h4>
+        <p class="text-xs text-slate-200/90 mt-1 leading-relaxed">
+          Brewed for the West Coast — raw botanical fizz by the Tauranganui surf break. Thanks for exploring the boardwalk!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN 3D WEBGL + 432 HZ AUDIO + STOREFRONT APPLICATION -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. CONFIGURATION DATA: WAYPOINTS, PUBLICATIONS & TRACKS
+    // =========================================================================
+    const STOREFRONT_WAYPOINTS = {
+      welcome: {
+        label: 'Foyer Tunnel',
+        subtitle: 'Step forward onto the coastal deck',
+        camPos: [0, 1.7, 4],
+        target: [0, 1.7, -14],
+        fov: 58,
+        ringPos: [0, 0.03, -2]
+      },
+      promenade: {
+        label: 'Beachfront Promenade',
+        subtitle: 'Tauranganui (Tono Beach) Open Horizon',
+        camPos: [0, 1.9, -14],
+        target: [0, 1.6, -32],
+        fov: 65,
+        ringPos: [0, 0.03, -15]
+      },
+      surfShop: {
+        label: 'FlowTouch Surf Showroom',
+        subtitle: 'Tap any bodyboard to inspect 3D rails & channels',
+        camPos: [-14, 1.85, -21.5],
+        target: [-18.5, 1.35, -28.5],
+        fov: 55,
+        ringPos: [-15.5, 0.03, -23.5]
+      },
+      mediaHub: {
+        label: 'Fluid Motion TV Deck',
+        subtitle: '432 Hz Audio-Reactive Wave Sculpture',
+        camPos: [0, 2.05, -21.5],
+        target: [0, 2.1, -31],
+        fov: 60,
+        ringPos: [0, 0.03, -23.5]
+      },
+      gallery: {
+        label: 'Sovereign Publications',
+        subtitle: 'Tap any floating edition to inspect or collect',
+        camPos: [14, 1.85, -21.5],
+        target: [18.5, 1.45, -28.5],
+        fov: 55,
+        ringPos: [15.5, 0.03, -23.5]
+      }
+    };
+
+    const PUBLICATIONS = [
+      {
+        id: 'distinguished-thoughts',
+        title: 'Distinguished Thoughts',
+        author: 'Dr. Agonine',
+        badge: 'Philosophical Monograph',
+        options: [
+          { label: 'Digital Edition', price: 9 },
+          { label: 'Collector Annotated', price: 18 }
+        ],
+        color: '#38bdf8',
+        accent: '#0284c7',
+        description: 'Collected reflections on harmonic perception, coastal stillness, and clear architectural thought.'
+      },
+      {
+        id: 'fluid-motion-future',
+        title: 'The Fluid Motion of the Future',
+        author: 'Fluid Motion TV Press',
+        badge: 'Spatial Media & Architecture',
+        options: [
+          { label: 'Complete Digital Edition', price: 27 }
+        ],
+        color: '#fbbf24',
+        accent: '#d97706',
+        description: 'Blueprint for interactive WebGL storefronts, 432 Hz acoustic spaces, and sovereign creative publishing.'
+      },
+      {
+        id: 'hydroponic-33',
+        title: 'Hydroponic 33',
+        author: 'Botanical Research Series',
+        badge: 'Cultivation Guide',
+        options: [
+          { label: 'Digital Manual', price: 18 }
+        ],
+        color: '#34d399',
+        accent: '#059669',
+        description: 'Precision mineral ratios, coastal micro-climate balancing, and closed-loop botanical systems.'
+      },
+      {
+        id: 'dragon-9-temporal',
+        title: 'Dragon 9 Temporal System',
+        author: 'Chronometry & Harmonic Math',
+        badge: '26-Hour Clock Guide',
+        options: [
+          { label: 'Introductory Primer', price: 3 },
+          { label: 'Complete Master Guide', price: 54 }
+        ],
+        color: '#c084fc',
+        accent: '#7e22ce',
+        description: 'A practical handbook on 26-hour harmonic timekeeping, 3-6-9 cyclical intervals, and natural circadian flow.'
+      }
+    ];
+
+    const HARMONIC_TIERS = [3, 9, 18, 27, 54, 108, 270, 540];
+
+    const AUDIO_TRACKS = [
+      {
+        title: 'Raw Power — Raw Proof',
+        src: './audio/raw-power.mp3',
+        bpm: 92,
+        rootHz: 108 // A2 at A4=432Hz
+      },
+      {
+        title: 'Dawn Mega Mix — Dawn Rainstar Milazzo',
+        src: './audio/dawn-megamix.mp3',
+        bpm: 98,
+        rootHz: 144 // D3 at A4=432Hz
+      },
+      {
+        title: 'Children of the Smoke',
+        src: './audio/children-of-the-smoke.mp3',
+        bpm: 88,
+        rootHz: 121.5 // B2 at A4=432Hz
+      }
+    ];
+
+    // =========================================================================
+    // 2. THREE.JS SCENE, RENDERER, LIGHTING & SKY DOME
+    // =========================================================================
+    const container = document.getElementById('webgl-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x9bd4f5, 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 260);
+    camera.position.set(0, 1.7, 4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.7, -14);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 1.5;
+    controls.maxDistance = 36;
+    controls.rotateSpeed = 0.65;
+    controls.panSpeed = 0.65;
+
+    // Warm West Coast Sky Dome Shader
+    const skyGeo = new THREE.SphereGeometry(180, 32, 20);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        topColor: { value: new THREE.Color(0x0c4a6e) },
+        midColor: { value: new THREE.Color(0x7dd3fc) },
+        horizonColor: { value: new THREE.Color(0xfef3c7) }
+      },
+      vertexShader: `
+        varying vec3 vWorldPosition;
+        void main() {
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vWorldPosition = worldPosition.xyz;
+          gl_Position = projectionMatrix * viewMatrix * worldPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 midColor;
+        uniform vec3 horizonColor;
+        varying vec3 vWorldPosition;
+        void main() {
+          float h = normalize(vWorldPosition + vec3(0.0, 12.0, 0.0)).y;
+          vec3 col = mix(horizonColor, midColor, smoothstep(0.0, 0.28, max(h, 0.0)));
+          col = mix(col, topColor, smoothstep(0.28, 0.85, max(h, 0.0)));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+    // Coastal Lighting: Warm Sun Key (#fef3c7) + Ocean Bounce (#38bdf8)
+    const hemiLight = new THREE.HemisphereLight(0xfef3c7, 0x38bdf8, 1.15);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfef3c7, 2.1);
+    sunLight.position.set(22, 34, -48);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 110;
+    const d = 32;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    scene.add(sunLight);
+
+    const oceanBounceLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+    oceanBounceLight.position.set(-15, 6, -55);
+    scene.add(oceanBounceLight);
+
+    // =========================================================================
+    // 3. ARCHITECTURAL ENVIRONMENT: FOYER TUNNEL, BOARDWALK & OCEAN SHADER
+    // =========================================================================
+    const interactiveObjects = []; // Raycast targets
+
+    // 3A. Entry Foyer Tunnel (Z = +4 to -10, 6m wide x 4m tall arched ribs)
+    const tunnelGroup = new THREE.Group();
+    const ribMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      roughness: 0.35,
+      metalness: 0.65
+    });
+    const cyanEdgeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const amberEdgeMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+
+    for (let i = 0; i <= 7; i++) {
+      const zPos = 4 - i * 2;
+      // Arched portal frame (6m wide x 4m tall)
+      const archCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-3.0, 0, zPos),
+        new THREE.Vector3(-3.0, 2.7, zPos),
+        new THREE.Vector3(-1.8, 3.85, zPos),
+        new THREE.Vector3(0, 4.1, zPos),
+        new THREE.Vector3(1.8, 3.85, zPos),
+        new THREE.Vector3(3.0, 2.7, zPos),
+        new THREE.Vector3(3.0, 0, zPos)
+      ]);
+      const ribGeo = new THREE.TubeGeometry(archCurve, 28, 0.11, 8, false);
+      const ribMesh = new THREE.Mesh(ribGeo, ribMat);
+      tunnelGroup.add(ribMesh);
+
+      // Subtle glowing inner edge line alternating cyan & amber
+      const glowGeo = new THREE.TubeGeometry(archCurve, 28, 0.024, 6, false);
+      const glowMesh = new THREE.Mesh(glowGeo, i % 2 === 0 ? cyanEdgeMat : amberEdgeMat);
+      glowMesh.scale.set(0.97, 0.97, 1);
+      tunnelGroup.add(glowMesh);
+    }
+
+    // Tunnel Floor Runner (Z = +5 to -10)
+    const tunnelFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(6.2, 0.16, 15.5),
+      new THREE.MeshStandardMaterial({ color: 0x132033, roughness: 0.5, metalness: 0.3 })
+    );
+    tunnelFloor.position.set(0, -0.08, -2.5);
+    tunnelFloor.receiveShadow = true;
+    tunnelGroup.add(tunnelFloor);
+    scene.add(tunnelGroup);
+
+    // 3B. Expansive 44m-Wide Open-Air Coastal Timber Boardwalk (Z = -10 to -34)
+    function createTimberTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#7c583a';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const planks = 8;
+      const plankH = 512 / planks;
+      for (let i = 0; i < planks; i++) {
+        const shade = 112 + Math.floor(Math.random() * 24);
+        ctx.fillStyle = `rgb(${shade + 18}, ${Math.floor(shade * 0.78)}, ${Math.floor(shade * 0.54)})`;
+        ctx.fillRect(0, i * plankH + 2, 512, plankH - 4);
+        ctx.fillStyle = 'rgba(25, 15, 8, 0.45)';
+        ctx.fillRect(0, i * plankH, 512, 2);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(14, 8);
+      return tex;
+    }
+
+    const deckMat = new THREE.MeshStandardMaterial({
+      map: createTimberTexture(),
+      roughness: 0.72,
+      metalness: 0.08
+    });
+
+    const mainDeck = new THREE.Mesh(new THREE.BoxGeometry(46, 0.25, 24), deckMat);
+    mainDeck.position.set(0, -0.125, -22);
+    mainDeck.receiveShadow = true;
+    scene.add(mainDeck);
+
+    // Subtle Glass & Timber Perimeter Balustrade along Ocean Edge (Z = -33.8)
+    const railPostMat = new THREE.MeshStandardMaterial({ color: 0x5c3d24, roughness: 0.6 });
+    const glassRailMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.24,
+      roughness: 0.1,
+      metalness: 0.1
+    });
+
+    for (let x = -22; x <= 22; x += 4) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.05, 0.12), railPostMat);
+      post.position.set(x, 0.52, -33.8);
+      scene.add(post);
+    }
+    const glassBarrier = new THREE.Mesh(new THREE.BoxGeometry(44, 0.9, 0.04), glassRailMat);
+    glassBarrier.position.set(0, 0.5, -33.8);
+    scene.add(glassBarrier);
+
+    // 3C. Horizon Ocean Wave Shader (Z = -34 to -170)
+    const oceanGeo = new THREE.PlaneGeometry(280, 140, 96, 64);
+    oceanGeo.rotateX(-Math.PI / 2);
+    const oceanMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uAudioEnergy: { value: 0.2 },
+        uDeepColor: { value: new THREE.Color(0x0369a1) },
+        uShallowColor: { value: new THREE.Color(0x38bdf8) },
+        uFoamColor: { value: new THREE.Color(0xfef3c7) }
+      },
+      vertexShader: `
+        uniform float uTime;
+        uniform float uAudioEnergy;
+        varying float vElevation;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 pos = position;
+          float wave1 = sin(pos.x * 0.16 + uTime * 1.35) * 0.35;
+          float wave2 = cos(pos.z * 0.24 + uTime * 1.8) * 0.28;
+          float swell = sin((pos.x + pos.z) * 0.09 + uTime * 0.9) * (0.3 + uAudioEnergy * 0.35);
+          pos.y += wave1 + wave2 + swell;
+          vElevation = pos.y;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uDeepColor;
+        uniform vec3 uShallowColor;
+        uniform vec3 uFoamColor;
+        varying float vElevation;
+        varying vec2 vUv;
+        void main() {
+          float mixFactor = smoothstep(-0.5, 0.65, vElevation);
+          vec3 col = mix(uDeepColor, uShallowColor, mixFactor);
+          float crest = smoothstep(0.52, 0.85, vElevation);
+          col = mix(col, uFoamColor, crest * 0.55);
+          gl_FragColor = vec4(col, 0.95);
+        }
+      `
+    });
+    const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+    oceanMesh.position.set(0, -0.55, -102);
+    scene.add(oceanMesh);
+
+    // =========================================================================
+    // 4. THREE SPACIOUS STOREFRONT PAVILIONS & INTERACTIVE EXHIBITS
+    // =========================================================================
+
+    // Helper: Open-Air Timber & Glass Canopy Frame
+    function createOpenPavilion(centerX, centerZ, width, depth) {
+      const group = new THREE.Group();
+      group.position.set(centerX, 0, centerZ);
+      const pillarGeo = new THREE.CylinderGeometry(0.11, 0.13, 3.6, 12);
+      const hw = width / 2;
+      const hd = depth / 2;
+
+      [
+        [-hw, -hd],
+        [hw, -hd],
+        [-hw, hd],
+        [hw, hd]
+      ].forEach(([px, pz]) => {
+        const pillar = new THREE.Mesh(pillarGeo, railPostMat);
+        pillar.position.set(px, 1.8, pz);
+        pillar.castShadow = true;
+        group.add(pillar);
+      });
+
+      // Open Pergola Slats Overhead (Spacious & Airy)
+      const beamMat = new THREE.MeshStandardMaterial({ color: 0x6b472a, roughness: 0.65 });
+      const frontBeam = new THREE.Mesh(new THREE.BoxGeometry(width + 0.6, 0.16, 0.18), beamMat);
+      frontBeam.position.set(0, 3.6, hd);
+      group.add(frontBeam);
+
+      const backBeam = frontBeam.clone();
+      backBeam.position.set(0, 3.6, -hd);
+      group.add(backBeam);
+
+      for (let x = -hw; x <= hw; x += 1.4) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, depth + 0.6), beamMat);
+        slat.position.set(x, 3.72, 0);
+        group.add(slat);
+      }
+
+      scene.add(group);
+      return group;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4A. WEST WING (X = -18.5, Z = -28): FLOWTOUCH 3D SURF SHOWROOM
+    // -------------------------------------------------------------------------
+    createOpenPavilion(-18.5, -28.5, 9.5, 7.5);
+
+    // Sculpted 3D Bodyboard Mesh Builder (Crescent Tail, Nose Rocker, Channels)
+    function createBodyboardMesh(deckColorHex, slickColorHex) {
+      const boardGroup = new THREE.Group();
+
+      // Custom Bodyboard Silhouette Shape
+      const shape = new THREE.Shape();
+      shape.moveTo(-0.22, 0.56); // Nose left
+      shape.quadraticCurveTo(0, 0.61, 0.22, 0.56); // Nose curve
+      shape.bezierCurveTo(0.33, 0.32, 0.34, -0.15, 0.25, -0.56); // Right rail & hip
+      shape.quadraticCurveTo(0, -0.46, -0.25, -0.56); // Crescent tail cutout
+      shape.bezierCurveTo(-0.34, -0.15, -0.33, 0.32, -0.22, 0.56); // Left rail
+
+      const extrudeSettings = {
+        depth: 0.055,
+        bevelEnabled: true,
+        bevelSegments: 4,
+        steps: 1,
+        bevelSize: 0.018,
+        bevelThickness: 0.016
+      };
+
+      const coreGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+      coreGeo.center();
+
+      const deckMatBoard = new THREE.MeshStandardMaterial({
+        color: deckColorHex,
+        roughness: 0.42,
+        metalness: 0.12
+      });
+
+      const boardMesh = new THREE.Mesh(coreGeo, deckMatBoard);
+      boardMesh.castShadow = true;
+      boardGroup.add(boardMesh);
+
+      // High-gloss Slick Bottom Layer
+      const slickShape = shape.clone();
+      const slickGeo = new THREE.ShapeGeometry(slickShape);
+      slickGeo.center();
+      const slickMat = new THREE.MeshPhysicalMaterial({
+        color: slickColorHex,
+        roughness: 0.15,
+        metalness: 0.2,
+        clearcoat: 0.9
+      });
+      const slickMesh = new THREE.Mesh(slickGeo, slickMat);
+      slickMesh.position.z = -0.045;
+      slickMesh.rotation.y = Math.PI;
+      boardGroup.add(slickMesh);
+
+      // Dual Graduated Tail Channels
+      const channelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 });
+      [-0.12, 0.12].forEach((cx) => {
+        const ch = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.34, 0.012), channelMat);
+        ch.position.set(cx, -0.32, -0.046);
+        boardGroup.add(ch);
+      });
+
+      return boardGroup;
+    }
+
+    const surfBoardsData = [
+      {
+        pos: [-21.2, 1.45, -28.5],
+        deck: 0x0ea5e9,
+        slick: 0xfbbf24,
+        title: 'Tauranganui Pro 41.5" — PE / Mesh Core',
+        meta: 'FlowTouch 3D Interactive Board • Crescent Tail & Graduated Channels',
+        desc: 'Engineered for heavy West Coast beach breaks. Features high-density PE core, single stringer flex, and deep tail channels for rail hold in hollow barrels.'
+      },
+      {
+        pos: [-18.5, 1.45, -29.2],
+        deck: 0xf59e0b,
+        slick: 0x38bdf8,
+        title: 'Kauri Kinetic 42" — PP NRG+ Core',
+        meta: 'FlowTouch 3D Interactive Board • Quad-Venturi Channel System',
+        desc: 'Lightweight kinetic polypropylene core with ergonomic deck contours and high-velocity slick bottom designed for effortless projection.'
+      },
+      {
+        pos: [-15.8, 1.45, -28.5],
+        deck: 0x10b981,
+        slick: 0xf8fafc,
+        title: 'West Swell 40.5" — Prone & Drop-Knee',
+        meta: 'FlowTouch 3D Interactive Board • 55/45 Double Rails',
+        desc: 'Versatile template balanced for both prone barrel riding and drop-knee carves across shifting Tasman sandbars.'
+      }
+    ];
+
+    const animatedProps = [];
+
+    surfBoardsData.forEach((b, idx) => {
+      // Minimalist Pedestal Base
+      const stand = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.42, 0.65, 24),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 })
+      );
+      stand.position.set(b.pos[0], 0.325, b.pos[2]);
+      stand.receiveShadow = true;
+      scene.add(stand);
+
+      const board = createBodyboardMesh(b.deck, b.slick);
+      board.position.set(...b.pos);
+      board.rotation.y = (idx - 1) * 0.28;
+      scene.add(board);
+
+      // Attach raycast metadata to all child meshes
+      board.traverse((child) => {
+        if (child.isMesh) {
+          child.userData = {
+            type: 'surfboard',
+            badge: 'FlowTouch 3D Surf Showroom',
+            title: b.title,
+            meta: b.meta,
+            desc: b.desc
+          };
+          interactiveObjects.push(child);
+        }
+      });
+
+      animatedProps.push({ mesh: board, baseY: b.pos[1], phase: idx * 1.4, spinSpeed: 0.35 });
+    });
+
+    // -------------------------------------------------------------------------
+    // 4B. CENTER OCEANFRONT (X = 0, Z = -28.5): 432 HZ AUDIO-REACTIVE SCULPTURE
+    // -------------------------------------------------------------------------
+    const mediaGroup = new THREE.Group();
+    mediaGroup.position.set(0, 2.15, -28.5);
+    scene.add(mediaGroup);
+
+    // Circular Stage Plinth
+    const mediaStage = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.6, 2.9, 0.24, 36),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.6 })
+    );
+    mediaStage.position.set(0, 0.12, -28.5);
+    scene.add(mediaStage);
+
+    // Audio-Reactive Harmonic Torus Knot + Outer Rings
+    const coreKnotGeo = new THREE.TorusKnotGeometry(0.95, 0.24, 128, 24, 3, 9);
+    const coreKnotMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.55,
+      roughness: 0.2,
+      metalness: 0.8
+    });
+    const coreKnotMesh = new THREE.Mesh(coreKnotGeo, coreKnotMat);
+    mediaGroup.add(coreKnotMesh);
+
+    const harmonicRings = [];
+    [1.65, 2.15, 2.65].forEach((radius, idx) => {
+      const ringGeo = new THREE.TorusGeometry(radius, 0.025, 16, 64);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: idx % 2 === 0 ? 0x38bdf8 : 0xfbbf24,
+        transparent: true,
+        opacity: 0.78
+      });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.rotation.x = (idx + 1) * 0.45;
+      mediaGroup.add(ringMesh);
+      harmonicRings.push(ringMesh);
+    });
+
+    // -------------------------------------------------------------------------
+    // 4C. EAST WING (X = +18.5, Z = -28.5): SOVEREIGN PUBLICATIONS GALLERY
+    // -------------------------------------------------------------------------
+    createOpenPavilion(18.5, -28.5, 10.5, 7.5);
+
+    const bookPedestalCoords = [
+      [15.2, 1.38, -27.5],
+      [17.4, 1.38, -29.5],
+      [19.6, 1.38, -29.5],
+      [21.8, 1.38, -27.5]
+    ];
+
+    function createBookCoverTexture(pub) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 256, 360);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, pub.accent);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 360);
+
+      // Decorative border
+      ctx.strokeStyle = pub.color;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, 228, 332);
+
+      // Harmonic emblem circle
+      ctx.beginPath();
+      ctx.arc(128, 120, 42, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Title text wrap
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      const words = pub.title.split(' ');
+      let line = '';
+      let y = 205;
+      words.forEach((w) => {
+        const test = line + w + ' ';
+        if (ctx.measureText(test).width > 200) {
+          ctx.fillText(line.trim(), 128, y);
+          line = w + ' ';
+          y += 26;
+        } else {
+          line = test;
+        }
+      });
+      ctx.fillText(line.trim(), 128, y);
+
+      ctx.fillStyle = pub.color;
+      ctx.font = '13px sans-serif';
+      ctx.fillText(pub.author, 128, 315);
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    PUBLICATIONS.forEach((pub, idx) => {
+      const [bx, by, bz] = bookPedestalCoords[idx];
+
+      // Clean Gallery Pedestal
+      const pedestal = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.92, 0.75),
+        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35 })
+      );
+      pedestal.position.set(bx, 0.46, bz);
+      pedestal.castShadow = true;
+      pedestal.receiveShadow = true;
+      scene.add(pedestal);
+
+      // 3D Floating Book Volume
+      const coverTex = createBookCoverTexture(pub);
+      const pagesMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
+      const coverMat = new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.35 });
+
+      const bookMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.64, 0.08),
+        [pagesMat, coverMat, pagesMat, pagesMat, coverMat, coverMat]
+      );
+      bookMesh.position.set(bx, by, bz);
+      bookMesh.rotation.y = -0.35;
+      bookMesh.castShadow = true;
+      scene.add(bookMesh);
+
+      bookMesh.userData = {
+        type: 'publication',
+        pubIndex: idx,
+        badge: pub.badge,
+        title: pub.title,
+        meta: `${pub.author} • ${pub.options.map((o) => `$${o.price} NZD`).join(' / ')}`,
+        desc: pub.description
+      };
+      interactiveObjects.push(bookMesh);
+
+      animatedProps.push({ mesh: bookMesh, baseY: by, phase: idx * 1.1, spinSpeed: 0.45 });
+    });
+
+    // -------------------------------------------------------------------------
+    // 4D. KOMBUCHA EASTER EGG NOOK (X = -7.8, Z = -13.8)
+    // -------------------------------------------------------------------------
+    const benchGroup = new THREE.Group();
+    benchGroup.position.set(-7.8, 0, -13.8);
+    benchGroup.rotation.y = 0.42;
+
+    const benchSeat = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 0.12, 0.58),
+      new THREE.MeshStandardMaterial({ color: 0x8c6239, roughness: 0.78 })
+    );
+    benchSeat.position.y = 0.46;
+    benchGroup.add(benchSeat);
+
+    [-0.8, 0.8].forEach((lx) => {
+      const leg = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.46, 0.48),
+        new THREE.MeshStandardMaterial({ color: 0x5c3d24, roughness: 0.8 })
+      );
+      leg.position.set(lx, 0.23, 0);
+      benchGroup.add(leg);
+    });
+
+    // Glowing Amber-Gold Kombucha Bottle Hotspot
+    const bottleGroup = new THREE.Group();
+    bottleGroup.position.set(0.55, 0.68, 0.05);
+
+    const bottleBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.065, 0.072, 0.24, 16),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xd97706,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.35,
+        roughness: 0.15,
+        transmission: 0.45
+      })
+    );
+    bottleGroup.add(bottleBody);
+
+    const bottleNeck = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.055, 0.11, 16),
+      bottleBody.material
+    );
+    bottleNeck.position.y = 0.17;
+    bottleGroup.add(bottleNeck);
+
+    bottleGroup.traverse((child) => {
+      if (child.isMesh) {
+        child.userData = { type: 'kombucha' };
+        interactiveObjects.push(child);
+      }
+    });
+
+    benchGroup.add(bottleGroup);
+    scene.add(benchGroup);
+
+    // -------------------------------------------------------------------------
+    // 4E. PULSING CONCENTRIC FLOOR WAYPOINT RINGS
+    // -------------------------------------------------------------------------
+    const floorRings = [];
+    Object.entries(STOREFRONT_WAYPOINTS).forEach(([key, wp]) => {
+      const ringGroup = new THREE.Group();
+      ringGroup.position.set(...wp.ringPos);
+
+      const outerRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.55, 0.68, 36),
+        new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.65
+        })
+      );
+      outerRing.rotation.x = -Math.PI / 2;
+      ringGroup.add(outerRing);
+
+      const hitDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(0.75, 24),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitDisc.rotation.x = -Math.PI / 2;
+      hitDisc.userData = { type: 'waypoint', waypointKey: key };
+      interactiveObjects.push(hitDisc);
+      ringGroup.add(hitDisc);
+
+      scene.add(ringGroup);
+      floorRings.push({ outerRing, phase: floorRings.length * 0.9 });
+    });
+
+    // =========================================================================
+    // 5. SMOOTH CAMERA WAYPOINT GLIDING & RAYCAST INTERACTION
+    // =========================================================================
+    let activeWaypointKey = 'welcome';
+    let isGliding = false;
+    const desiredCamPos = new THREE.Vector3(...STOREFRONT_WAYPOINTS.welcome.camPos);
+    const desiredTarget = new THREE.Vector3(...STOREFRONT_WAYPOINTS.welcome.target);
+    let desiredFov = STOREFRONT_WAYPOINTS.welcome.fov;
+
+    const zoneTitleEl = document.getElementById('zone-title');
+    const zoneSubtitleEl = document.getElementById('zone-subtitle');
+    const waypointBtns = document.querySelectorAll('.waypoint-btn');
+
+    function goToWaypoint(key) {
+      const wp = STOREFRONT_WAYPOINTS[key];
+      if (!wp) return;
+      activeWaypointKey = key;
+      desiredCamPos.set(...wp.camPos);
+      desiredTarget.set(...wp.target);
+      desiredFov = wp.fov;
+      isGliding = true;
+
+      zoneTitleEl.textContent = wp.label;
+      zoneSubtitleEl.textContent = wp.subtitle;
+
+      waypointBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.waypoint === key);
+      });
+    }
+
+    waypointBtns.forEach((btn) => {
+      btn.addEventListener('click', () => goToWaypoint(btn.dataset.waypoint));
+    });
+
+    // Stop auto-gliding if the user manually grabs OrbitControls
+    controls.addEventListener('start', () => {
+      isGliding = false;
+    });
+
+    // Raycasting for Click/Tap on 3D Surfboards, Books, Floor Rings & Kombucha
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return; // Ignore orbit drags
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveObjects, false);
+      if (hits.length === 0) return;
+
+      const data = hits[0].object.userData;
+      if (data.type === 'waypoint') {
+        goToWaypoint(data.waypointKey);
+      } else if (data.type === 'kombucha') {
+        showKombuchaToast();
+      } else if (data.type === 'surfboard' || data.type === 'publication') {
+        openInspectCard(data);
+      }
+    });
+
+    // Inspection Card Controls
+    const inspectCard = document.getElementById('inspect-card');
+    const inspectBadge = document.getElementById('inspect-badge');
+    const inspectTitle = document.getElementById('inspect-title');
+    const inspectMeta = document.getElementById('inspect-meta');
+    const inspectDesc = document.getElementById('inspect-desc');
+    const inspectActions = document.getElementById('inspect-actions');
+
+    function openInspectCard(data) {
+      inspectBadge.textContent = data.badge;
+      inspectTitle.textContent = data.title;
+      inspectMeta.textContent = data.meta;
+      inspectDesc.textContent = data.desc;
+      inspectActions.innerHTML = '';
+
+      if (data.type === 'publication') {
+        const pub = PUBLICATIONS[data.pubIndex];
+        pub.options.forEach((opt) => {
+          const link = document.createElement('a');
+          link.href = buildPayPalUrl(`${pub.title} (${opt.label})`, opt.price);
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.className =
+            'px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-sky-400 text-slate-950 font-display font-bold text-xs shadow hover:brightness-105 transition';
+          link.textContent = `Collect ${opt.label} • $${opt.price} NZD`;
+          inspectActions.appendChild(link);
+        });
+      } else {
+        const closePill = document.createElement('button');
+        closePill.type = 'button';
+        closePill.className = 'px-3.5 py-1.5 rounded-xl bg-sky-400/20 text-sky-300 border border-sky-400/30 text-xs font-medium cursor-pointer';
+        closePill.textContent = 'Drag to Orbit 360°';
+        closePill.onclick = () => inspectCard.classList.add('hidden');
+        inspectActions.appendChild(closePill);
+      }
+
+      inspectCard.classList.remove('hidden');
+    }
+
+    document.getElementById('close-inspect-btn').addEventListener('click', () => {
+      inspectCard.classList.add('hidden');
+    });
+
+    // Kombucha Toast Modal
+    const kombuchaToast = document.getElementById('kombucha-toast');
+    let kombuchaTimer = null;
+    function showKombuchaToast() {
+      kombuchaToast.classList.remove('hidden');
+      kombuchaToast.classList.add('toast-enter');
+      clearTimeout(kombuchaTimer);
+      kombuchaTimer = setTimeout(() => {
+        kombuchaToast.classList.add('hidden');
+      }, 6500);
+    }
+    document.getElementById('close-kombucha-btn').addEventListener('click', () => {
+      kombuchaToast.classList.add('hidden');
+    });
+
+    // =========================================================================
+    // 6. 432 HZ AUDIO ENGINE (LOCAL MP3 + PYTHAGOREAN RHYTHMIC FALLBACK)
+    // =========================================================================
+    // Strictly NO continuous drone tone and NO microphone access.
+    let currentTrackIdx = 0;
+    let isPlaying = false;
+    let usingSynthFallback = false;
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let synthStepTimer = null;
+    let synthStep = 0;
+    let synthPulseEnergy = 0;
+
+    const htmlAudio = new Audio();
+    htmlAudio.crossOrigin = 'anonymous';
+    htmlAudio.preload = 'none';
+
+    const playBtn = document.getElementById('audio-play-btn');
+    const nextBtn = document.getElementById('audio-next-btn');
+    const playIcon = document.getElementById('play-icon');
+    const pauseIcon = document.getElementById('pause-icon');
+    const trackTitleEl = document.getElementById('track-title');
+    const trackModeBadge = document.getElementById('track-mode-badge');
+    const eqBars = document.getElementById('eq-bars');
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+
+        try {
+          const mediaSource = audioCtx.createMediaElementSource(htmlAudio);
+          mediaSource.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        } catch (_) {
+          // Safe fallback if already connected
+        }
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Rhythmic 432 Hz West Coast Dub / G-Funk Pluck & Bass Pulse (Zero Drone)
+    function trigger432HzStep(track) {
+      if (!audioCtx || !isPlaying) return;
+      const now = audioCtx.currentTime;
+      const stepInBar = synthStep % 8;
+      synthStep++;
+
+      // Rhythmic kick/bass thump on beats 0, 3, 4, 6
+      if ([0, 3, 4, 6].includes(stepInBar)) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        const ratios = [1, 1, 1.5, 1.3333]; // Pythagorean 1:1, 3:2, 4:3
+        const freq = track.rootHz * ratios[stepInBar % ratios.length];
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.52, now + 0.22);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        osc.connect(gain);
+        gain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+        synthPulseEnergy = 0.95;
+      }
+
+      // Crisp 432 Hz / 528 Hz off-beat harmonic chord stab on steps 2 and 6
+      if (stepInBar === 2 || stepInBar === 6) {
+        [432, 528, 648].forEach((hz) => {
+          const stab = audioCtx.createOscillator();
+          const sGain = audioCtx.createGain();
+          stab.type = 'sine';
+          stab.frequency.setValueAtTime(hz, now);
+          sGain.gain.setValueAtTime(0.001, now);
+          sGain.gain.linearRampToValueAtTime(0.055, now + 0.012);
+          sGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+
+          stab.connect(sGain);
+          sGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          stab.start(now);
+          stab.stop(now + 0.2);
+        });
+        synthPulseEnergy = Math.max(synthPulseEnergy, 0.72);
+      }
+    }
+
+    function startSynthFallback() {
+      stopSynthFallback();
+      usingSynthFallback = true;
+      const track = AUDIO_TRACKS[currentTrackIdx];
+      trackModeBadge.textContent = '432 Hz Harmonic Pulse';
+      const stepMs = (60 / track.bpm / 2) * 1000;
+      trigger432HzStep(track);
+      synthStepTimer = setInterval(() => trigger432HzStep(track), stepMs);
+    }
+
+    function stopSynthFallback() {
+      if (synthStepTimer) {
+        clearInterval(synthStepTimer);
+        synthStepTimer = null;
+      }
+      usingSynthFallback = false;
+    }
+
+    function updatePlayerUI() {
+      const track = AUDIO_TRACKS[currentTrackIdx];
+      trackTitleEl.textContent = track.title;
+      playIcon.classList.toggle('hidden', isPlaying);
+      pauseIcon.classList.toggle('hidden', !isPlaying);
+      eqBars.classList.toggle('eq-paused', !isPlaying);
+      if (!isPlaying) {
+        trackModeBadge.textContent = '432 Hz Paused';
+      }
+    }
+
+    async function playCurrentTrack() {
+      initAudioContext();
+      stopSynthFallback();
+      const track = AUDIO_TRACKS[currentTrackIdx];
+      trackTitleEl.textContent = track.title;
+      isPlaying = true;
+      updatePlayerUI();
+
+      try {
+        htmlAudio.src = track.src;
+        await htmlAudio.play();
+        trackModeBadge.textContent = '432 Hz Local Deck';
+      } catch (_) {
+        // If local MP3 isn't present in repo yet, seamlessly engage 432 Hz rhythmic synth
+        startSynthFallback();
+      }
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      htmlAudio.pause();
+      stopSynthFallback();
+      updatePlayerUI();
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        pausePlayback();
+      } else {
+        playCurrentTrack();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      currentTrackIdx = (currentTrackIdx + 1) % AUDIO_TRACKS.length;
+      if (isPlaying) {
+        playCurrentTrack();
+      } else {
+        updatePlayerUI();
+        trackModeBadge.textContent = '432 Hz Ready';
+      }
+    });
+
+    htmlAudio.addEventListener('ended', () => {
+      currentTrackIdx = (currentTrackIdx + 1) % AUDIO_TRACKS.length;
+      playCurrentTrack();
+    });
+
+    function getAudioEnergy() {
+      if (!isPlaying) return 0.12;
+      if (usingSynthFallback) {
+        synthPulseEnergy *= 0.91;
+        return Math.max(0.18, synthPulseEnergy);
+      }
+      if (analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        for (let i = 0; i < 12; i++) sum += freqData[i];
+        return Math.max(0.16, sum / (12 * 255));
+      }
+      return 0.25;
+    }
+
+    // =========================================================================
+    // 7. SOVEREIGN PUBLICATIONS DRAWER & HARMONIC PAYPAL CHECKOUT
+    // =========================================================================
+    const storeDrawer = document.getElementById('store-drawer');
+    document.getElementById('open-store-btn').addEventListener('click', () => {
+      storeDrawer.classList.remove('drawer-hidden');
+      storeDrawer.classList.add('drawer-visible');
+    });
+    document.getElementById('close-store-btn').addEventListener('click', () => {
+      storeDrawer.classList.remove('drawer-visible');
+      storeDrawer.classList.add('drawer-hidden');
+    });
+
+    function buildPayPalUrl(itemName, amountNzd) {
+      const params = new URLSearchParams({
+        cmd: '_xclick',
+        business: 'fluidmotion.tv@gmail.com',
+        item_name: `Fluid Motion TV — ${itemName}`,
+        amount: Number(amountNzd).toFixed(2),
+        currency_code: 'NZD',
+        no_shipping: '1'
+      });
+      return `https://www.paypal.com/cgi-bin/webscr?${params.toString()}`;
+    }
+
+    // Render Digital Publications Cards
+    const pubListEl = document.getElementById('publications-list');
+    PUBLICATIONS.forEach((pub) => {
+      const card = document.createElement('div');
+      card.className = 'rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2.5';
+
+      const buttonsHtml = pub.options
+        .map(
+          (opt) => `
+          <a
+            href="${buildPayPalUrl(`${pub.title} (${opt.label})`, opt.price)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/35 text-xs font-semibold text-white transition"
+          >
+            <span>${opt.label}</span>
+            <span class="text-amber-300 font-display">$${opt.price} NZD</span>
+          </a>
+        `
+        )
+        .join('');
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider" style="color: ${pub.color}">${pub.badge}</span>
+            <h3 class="font-display font-bold text-sm text-white mt-0.5">${pub.title}</h3>
+            <p class="text-[11px] text-slate-400">${pub.author}</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">${pub.description}</p>
+        <div class="flex flex-wrap gap-2 pt-1">${buttonsHtml}</div>
+      `;
+      pubListEl.appendChild(card);
+    });
+
+    // Render Harmonic 3 & 9 Tier Buttons ($3, $9, $18, $27, $54, $108, $270, $540)
+    const tierGridEl = document.getElementById('tier-grid');
+    const ppItemNameInput = document.getElementById('pp-item-name');
+    const ppAmountInput = document.getElementById('pp-amount');
+    const ppBtnPrice = document.getElementById('pp-btn-price');
+    let selectedTier = 27;
+
+    function renderTierButtons() {
+      tierGridEl.innerHTML = '';
+      HARMONIC_TIERS.forEach((amount) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = amount === selectedTier;
+        btn.className = isSelected
+          ? 'py-2 rounded-xl bg-sky-400/30 border border-sky-300 text-white font-display font-bold text-xs cursor-pointer'
+          : 'py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-display font-medium text-xs cursor-pointer';
+        btn.textContent = `$${amount}`;
+        btn.addEventListener('click', () => {
+          selectedTier = amount;
+          ppItemNameInput.value = `Fluid Motion TV — Harmonic Tier ($${amount} NZD)`;
+          ppAmountInput.value = amount.toFixed(2);
+          ppBtnPrice.textContent = `$${amount} NZD`;
+          renderTierButtons();
+        });
+        tierGridEl.appendChild(btn);
+      });
+    }
+    renderTierButtons();
+
+    // =========================================================================
+    // 8. ANIMATION LOOP & RESIZE HANDLING
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      const energy = getAudioEnergy();
+
+      // Update Ocean Shader
+      oceanMat.uniforms.uTime.value = elapsed;
+      oceanMat.uniforms.uAudioEnergy.value = energy;
+
+      // Smooth Damped Waypoint Gliding (Position, Target & FOV)
+      if (isGliding) {
+        camera.position.lerp(desiredCamPos, 0.055);
+        controls.target.lerp(desiredTarget, 0.055);
+        if (Math.abs(camera.fov - desiredFov) > 0.05) {
+          camera.fov = THREE.MathUtils.lerp(camera.fov, desiredFov, 0.06);
+          camera.updateProjectionMatrix();
+        }
+        if (
+          camera.position.distanceTo(desiredCamPos) < 0.04 &&
+          controls.target.distanceTo(desiredTarget) < 0.04
+        ) {
+          isGliding = false;
+        }
+      }
+
+      // Animate Floating Surfboards & Books
+      animatedProps.forEach((item) => {
+        item.mesh.position.y = item.baseY + Math.sin(elapsed * 1.6 + item.phase) * 0.06;
+        item.mesh.rotation.y += 0.004 * item.spinSpeed;
+      });
+
+      // Animate 432 Hz Centerpiece Sculpture
+      const targetScale = 1 + energy * 0.34;
+      coreKnotMesh.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.18);
+      coreKnotMesh.rotation.y = elapsed * 0.42;
+      coreKnotMesh.rotation.x = Math.sin(elapsed * 0.5) * 0.25;
+      coreKnotMat.emissiveIntensity = 0.45 + energy * 1.4;
+
+      harmonicRings.forEach((ring, idx) => {
+        ring.rotation.z = elapsed * (0.25 + idx * 0.12) * (idx % 2 === 0 ? 1 : -1);
+        const rScale = 1 + energy * (0.14 + idx * 0.05);
+        ring.scale.setScalar(rScale);
+      });
+
+      // Pulse Floor Waypoint Rings
+      floorRings.forEach((fr) => {
+        const pulse = 1 + Math.sin(elapsed * 2.4 + fr.phase) * 0.08;
+        fr.outerRing.scale.set(pulse, pulse, 1);
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Dismiss Loader Veil & Start Render Loop
+    window.addEventListener('load', () => {
+      const veil = document.getElementById('loader-veil');
+      if (veil) {
+        veil.style.opacity = '0';
+        setTimeout(() => veil.remove(), 700);
+      }
+      animate();
+    });
+  </script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, CheckCircle2, ExternalLink, Plus, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react';
+import { BookOpen, CheckCircle2, ExternalLink, Eye, Info, Plus, ShieldCheck, ShoppingBag, Trash2, X } from 'lucide-react';
 import { sha256Hex } from '../utils/temporalEngine';
 
-const HARMONIC_PRICING_TIERS = [3, 9, 18, 27, 54, 108, 270, 540, 810, 1800, 2700, 5400] as const;
+const HARMONIC_PRICING_TIERS = [3, 9, 18, 27, 54, 270, 540, 810, 1800, 2700, 5400] as const;
 const PAYPAL_BUSINESS_EMAIL = 'fluidmotion.tv@gmail.com';
 const D9_PER_NZD = 9; // $54 NZD = 486 D9 tokens
 
@@ -14,6 +14,8 @@ interface Publication {
   availableTiers: (typeof HARMONIC_PRICING_TIERS)[number][];
   summary: string;
   format: string;
+  chapterTitle: string;
+  excerpt: string;
 }
 
 interface CartItem {
@@ -40,49 +42,62 @@ const PUBLICATIONS: Publication[] = [
     title: 'Distinguished Thoughts',
     author: 'Dr. Agonine',
     defaultPrice: 54,
-    availableTiers: [9, 27, 54, 108, 270],
+    availableTiers: [9, 18, 27, 54, 270],
     summary: 'Collected philosophical essays on sovereign cognition, coastal observation, and harmonic wave mechanics.',
     format: 'Digital Monograph · PDF & EPUB',
+    chapterTitle: 'Chapter IV: Cognitive Sovereignty on the Wild Coast',
+    excerpt:
+      'True sovereignty is not an assertion of authority over others, but the absolute preservation of one’s own computational and mental clarity against the cacophony of corporate telemetry. When the Tasman tide recedes at Tauranganui, the harmonic interval between wave sets mirrors the 432 Hz resting curve of biological neural structures...',
   },
   {
     id: 'fluid-motion-future',
     title: 'The Fluid Motion of the Future',
     author: 'Dr. Agonine',
-    defaultPrice: 108,
-    availableTiers: [18, 54, 108, 540, 810],
-    summary: 'Architectural treatise on coastal digital sanctuaries, hydro-kinetic craft design, and zero-tracking publishing.',
+    defaultPrice: 54,
+    availableTiers: [18, 27, 54, 270, 540],
+    summary: 'Architectural treatise on coastal digital sanctuaries, spatial UI principles, and zero-tracking publishing.',
     format: 'Illustrated Digital Edition · PDF',
-  },
-  {
-    id: 'hydroponic-33',
-    title: 'Hydroponic 33',
-    author: 'Fluid Motion TV Press',
-    defaultPrice: 27,
-    availableTiers: [3, 9, 27, 54, 108],
-    summary: 'Complete West Coast botanical guide to closed-loop mineral cultivation and harmonic photoperiod timing.',
-    format: 'Field Handbook · PDF & EPUB',
+    chapterTitle: 'Section 2: Spatial UI Principles & Hydro-Kinetic Flow',
+    excerpt:
+      'Spatial user interfaces must mirror the fluidity of hydrodynamic lift. A control surface should not behave like a rigid desktop window; rather, it should deform gracefully under kinetic attention like a hydrofoil slicing coastal swell. By eliminating pill-badge clutter and ungrounded elevation shadows, the digital canvas becomes an unpolluted window into real-world craft...',
   },
   {
     id: 'dragon9-temporal-guide',
     title: 'Dragon 9 Temporal Guide',
     author: 'Dragon 9 Research',
     defaultPrice: 270,
-    availableTiers: [54, 108, 270, 540, 1800, 2700, 5400],
+    availableTiers: [54, 270, 540, 810, 1800, 2700, 5400],
     summary: 'Comprehensive reference covering the 36-Clock Harmonic Array, 26×54m solar hours, and dual 18m Apex windows.',
     format: 'Archival Compendium · PDF',
+    chapterTitle: 'The 1,440-Minute Solar Day: Cathie Constants & Apex Anchors',
+    excerpt:
+      'The solar day comprises exactly 1,440 minutes. Rather than conforming to arbitrary civil subdivisions, the Dragon 9 harmonic engine allocates 26 operational hours of 54 minutes (1,404 minutes) beginning 00:09 after midnight, flanked by two 18-minute Apex reset intervals (11:51–12:09 and 23:51–00:09). Each 10-degree sector on the 36-clock dial corresponds to 40 minutes of solar arc...',
+  },
+  {
+    id: 'hydroponic-33',
+    title: 'Hydroponic 33',
+    author: 'Fluid Motion TV Press',
+    defaultPrice: 27,
+    availableTiers: [3, 9, 18, 27, 54],
+    summary: 'Complete West Coast botanical guide to closed-loop mineral cultivation and harmonic photoperiod timing.',
+    format: 'Field Handbook · PDF & EPUB',
+    chapterTitle: 'Protocol 33: Closed-Loop Mineral Ratios in Coastal Microclimates',
+    excerpt:
+      'In high-salinity coastal air, botanical transpiration behaves atypically. Protocol 33 utilizes localized rainwater collection buffered by sea-kelp mineral extracts and timed photoperiod harmonics aligned with solar morning hours 01 through 06. The result is nutrient-dense, closed-loop growth independent of external industrial supply chains...',
   },
 ];
 
 export default function StorefrontLedger() {
   const [selectedTiers, setSelectedTiers] = useState<Record<string, number>>({
     'distinguished-thoughts': 54,
-    'fluid-motion-future': 108,
-    'hydroponic-33': 27,
+    'fluid-motion-future': 54,
     'dragon9-temporal-guide': 270,
+    'hydroponic-33': 27,
   });
   const [cart, setCart] = useState<CartItem[]>([]);
   const [ledgerBlocks, setLedgerBlocks] = useState<LedgerBlock[]>([]);
   const [chainValid, setChainValid] = useState(true);
+  const [previewPub, setPreviewPub] = useState<Publication | null>(null);
 
   useEffect(() => {
     const initGenesis = async () => {
@@ -182,17 +197,29 @@ export default function StorefrontLedger() {
 
   return (
     <div className="space-y-8">
+      {/* Strict Exclusion Notice & Policy */}
+      <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 flex items-start gap-3 text-xs text-amber-200">
+        <Info className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <span className="font-semibold text-amber-100">Harmonic Storefront Directives & Sovereign Scope:</span>
+          <p className="text-amber-200/90 leading-relaxed">
+            All prices strictly adhere to harmonic multiples of 3 and 9 (<strong className="font-mono">$3, $9, $18, $27, $54, $270, $540, $810, $1,800, $2,700, $5,400</strong>).
+            Raw software source code and automation scripts are <strong className="text-amber-100 underline">strictly excluded</strong> from public sale; storefront transactions are dedicated exclusively to finished digital publications and monographs.
+          </p>
+        </div>
+      </div>
+
       {/* Publications Catalog */}
       <div className="rounded-xl border border-slate-800 bg-[#0b111c] p-6 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
           <div>
-            <h2 className="text-xl font-semibold text-white">Sovereign Publications Gallery</h2>
+            <h2 className="text-xl font-semibold text-white">Sovereign Publications Gallery (Pillars 1–4)</h2>
             <p className="text-xs text-slate-400 mt-1">
-              Digital editions only · Harmonic NZD tiers (multiples of 3 & 9) · $54 NZD = 486 D9 minted via PayPal IPN
+              Digital editions only · Multiples of 3 & 9 · $54 NZD = 486 D9 minted via local SHA-256 IPN ledger
             </p>
           </div>
           <div className="text-xs font-mono text-slate-300">
-            Checkout Account: <span className="text-cyan-400">{PAYPAL_BUSINESS_EMAIL}</span>
+            PayPal Account: <span className="text-cyan-400">{PAYPAL_BUSINESS_EMAIL}</span>
           </div>
         </div>
 
@@ -215,9 +242,17 @@ export default function StorefrontLedger() {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <span>{pub.title}</span>
+                  <h3 className="text-lg font-semibold text-white flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <span>{pub.title}</span>
+                    </span>
+                    <button
+                      onClick={() => setPreviewPub(pub)}
+                      className="text-xs font-mono text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-normal"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> Read Preview
+                    </button>
                   </h3>
 
                   <p className="text-sm text-slate-400 leading-relaxed">{pub.summary}</p>
@@ -322,6 +357,45 @@ export default function StorefrontLedger() {
         )}
       </div>
 
+      {/* Modal / Chapter Excerpt Drawer */}
+      {previewPub && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="rounded-xl border border-slate-800 bg-[#0b111c] max-w-2xl w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+              <div>
+                <span className="text-xs font-mono text-cyan-400 uppercase tracking-wider">{previewPub.author}</span>
+                <h3 className="text-lg font-bold text-white mt-0.5">{previewPub.title}</h3>
+                <p className="text-xs text-slate-400 mt-1">{previewPub.chapterTitle}</p>
+              </div>
+              <button
+                onClick={() => setPreviewPub(null)}
+                className="p-1 rounded text-slate-400 hover:text-white"
+                aria-label="Close Preview"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-lg bg-[#070b12] border border-slate-800/80 text-sm text-slate-300 leading-relaxed max-h-[300px] overflow-y-auto font-serif italic">
+              "{previewPub.excerpt}"
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-xs text-slate-400">
+              <span className="font-mono">Format: {previewPub.format}</span>
+              <button
+                onClick={() => {
+                  addToCart(previewPub);
+                  setPreviewPub(null);
+                }}
+                className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs flex items-center gap-1"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add to Order (${selectedTiers[previewPub.id]} NZD)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Deniro 9 (Harmony Notes) SHA-256 Ledger Constellation */}
       <div className="rounded-xl border border-slate-800 bg-[#0b111c] p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -329,7 +403,7 @@ export default function StorefrontLedger() {
             <h3 className="text-lg font-semibold text-white">Deniro 9 SHA-256 Hash-Chained Ledger</h3>
             <p className="text-xs text-slate-400">
               Endpoints: <code className="font-mono text-cyan-400">/paypal-ipn</code> &{' '}
-              <code className="font-mono text-cyan-400">/api/v1/ledger</code> · Harmonic ratio 9 D9 per $1 NZD
+              <code className="font-mono text-cyan-400">/api/v1/ledger</code> · Harmonic ratio 9 D9 per $1 NZD ($54 NZD = 486 D9)
             </p>
           </div>
           <div className="flex items-center gap-3">
