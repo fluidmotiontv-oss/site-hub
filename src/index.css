@@ -5,13 +5,18 @@
     --font-display: 'Outfit', system-ui, sans-serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --d9-bg: #070b12;
+    --d9-surface: #0b111c;
+    --d9-accent: #22d3ee;
+    --d9-secondary: #10b981;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #070b12;
+    background-color: var(--d9-bg, #070b12);
     color: #e2e8f0;
     overflow-x: hidden;
+    transition: background-color 180ms ease;
   }
 
   h1, h2, h3, h4 {
@@ -23,6 +28,20 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+}
+
+html[data-res-crisp="true"] body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 .tabular-nums {

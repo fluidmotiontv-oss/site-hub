@@ -2,19 +2,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
-  ClipboardCheck,
   Clock,
   Compass,
-  Film,
   Globe,
   Leaf,
-  Music,
+  Monitor,
   Network,
   Radio,
   ShoppingBag,
   Sliders,
   Sparkles,
-  Terminal,
+  UserCheck,
   Waves,
 } from 'lucide-react';
 import FlowTouch3DScene from './components/FlowTouch3DScene';
@@ -27,11 +25,24 @@ import AnglesAndDaemonsPWA from './components/AnglesAndDaemonsPWA';
 import PeaceToTheWorldRemix from './components/PeaceToTheWorldRemix';
 import SovereignMeshStack from './components/SovereignMeshStack';
 import SanctuaryPortals, { SanctuaryId } from './components/SanctuaryPortals';
+import VivaLaResolution from './components/VivaLaResolution';
+import WelcomeSpokesman from './components/WelcomeSpokesman';
 import { getActiveSolarState } from './utils/temporalEngine';
+import {
+  DisplayOutputSettings,
+  applyDisplaySettingsToDom,
+  cycleResolutionMode,
+  getResolutionMeta,
+  getThemeMeta,
+  loadDisplaySettings,
+  saveDisplaySettings,
+} from './utils/displaySettings';
 
 type SectionTab =
   | 'hub'
+  | 'welcome'
   | 'sanctuaries'
+  | 'resolution'
   | 'flowtouch'
   | 'temporal'
   | 'store'
@@ -43,15 +54,17 @@ type SectionTab =
   | 'secretary';
 
 const NAV_ITEMS: { id: SectionTab; label: string }[] = [
-  { id: 'hub', label: 'Master Matrix' },
-  { id: 'sanctuaries', label: '3D Sanctuaries' },
-  { id: 'flowtouch', label: 'FlowTouch 3D' },
+  { id: 'hub', label: 'Matrix' },
+  { id: 'welcome', label: 'Welcome' },
+  { id: 'sanctuaries', label: '3D Portals' },
+  { id: 'resolution', label: 'Resolution' },
+  { id: 'flowtouch', label: 'FlowTouch' },
   { id: 'temporal', label: '36-Clock' },
   { id: 'store', label: 'Publications' },
   { id: 'audio', label: 'D9 Radio' },
-  { id: 'peaceremix', label: 'Peace Remix' },
-  { id: 'angles', label: 'Angles & Daemons' },
-  { id: 'mesh', label: 'Sovereign Mesh' },
+  { id: 'peaceremix', label: 'Remix' },
+  { id: 'angles', label: 'Angles' },
+  { id: 'mesh', label: 'Mesh' },
   { id: 'repoman', label: 'RepoMan' },
 ];
 
@@ -59,10 +72,26 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<SectionTab>('hub');
   const [selectedPortal, setSelectedPortal] = useState<SanctuaryId>('site');
   const [now, setNow] = useState<Date>(() => new Date());
+  const [displaySettings, setDisplaySettings] = useState<DisplayOutputSettings>(() => loadDisplaySettings());
 
   const openSanctuary = (portal: SanctuaryId) => {
     setSelectedPortal(portal);
     setActiveTab('sanctuaries');
+  };
+
+  useEffect(() => {
+    applyDisplaySettingsToDom(displaySettings);
+    saveDisplaySettings(displaySettings);
+  }, [displaySettings]);
+
+  const activeResMeta = useMemo(() => getResolutionMeta(displaySettings.mode), [displaySettings.mode]);
+  const activeThemeMeta = useMemo(() => getThemeMeta(displaySettings.theme), [displaySettings.theme]);
+
+  const handleCycleDisplayMode = () => {
+    setDisplaySettings((prev) => ({
+      ...prev,
+      mode: cycleResolutionMode(prev.mode),
+    }));
   };
 
   useEffect(() => {
@@ -73,32 +102,40 @@ export default function App() {
   const solarState = useMemo(() => getActiveSolarState(now), [now]);
 
   return (
-    <div className="min-h-screen bg-[#070b12] text-slate-100 flex flex-col font-sans">
+    <div
+      className="min-h-screen text-slate-100 flex flex-col font-sans transition-colors"
+      style={{ backgroundColor: activeThemeMeta.bgHex }}
+    >
       {/* Three-Zone Single-Row Top Bar Contract */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-[#070b12]">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+      <header className="sticky top-0 z-40 border-b border-slate-800/90" style={{ backgroundColor: activeThemeMeta.bgHex }}>
+        <div className="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             onClick={() => setActiveTab('hub')}
-            className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 flex items-center gap-2.5"
+            className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 flex items-center gap-2 cursor-pointer"
           >
-            <Compass className="w-5 h-5 text-cyan-400" />
+            <Compass className="w-5 h-5" style={{ color: activeThemeMeta.accentHex }} />
             <span>Fluid Motion TV</span>
           </button>
 
           {/* Zone 2: Clean Single-Line Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-5 overflow-x-auto">
+          <nav className="hidden lg:flex items-center gap-3.5 overflow-x-auto">
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`text-xs font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
+                  className={`text-xs font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer ${
                     isActive
-                      ? 'text-cyan-300 border-cyan-400 font-semibold'
+                      ? 'text-white font-semibold'
                       : 'text-slate-400 border-transparent hover:text-white'
                   }`}
+                  style={
+                    isActive
+                      ? { borderBottomColor: activeThemeMeta.accentHex, color: activeThemeMeta.accentHex }
+                      : undefined
+                  }
                 >
                   {item.label}
                 </button>
@@ -106,15 +143,27 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Single Primary Action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Quick Display Mode Toggle + SecretaryBot CTA */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleCycleDisplayMode}
+              onDoubleClick={() => setActiveTab('resolution')}
+              title={`Toggle Display Output Mode (${activeResMeta.label} · Click to cycle, or open Resolution tab)`}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Monitor className="w-3.5 h-3.5" style={{ color: activeThemeMeta.accentHex }} />
+              <span>{activeResMeta.shortLabel}</span>
+            </button>
+
             <button
               onClick={() => setActiveTab('secretary')}
-              className={`px-4 py-2 rounded-lg font-semibold text-xs whitespace-nowrap shrink-0 transition-colors ${
+              className={`px-3.5 py-2 rounded-lg font-semibold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === 'secretary'
                   ? 'bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20'
                   : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'
               }`}
+              style={activeTab !== 'secretary' ? { backgroundColor: activeThemeMeta.accentHex } : undefined}
             >
               SecretaryBot Check
             </button>
@@ -160,26 +209,27 @@ export default function App() {
                   <button
                     onClick={() => openSanctuary('site')}
                     className="px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer"
+                    style={{ backgroundColor: activeThemeMeta.accentHex }}
                   >
                     <Compass className="w-4 h-4" /> Enter 3D Sanctuaries
                   </button>
                   <button
-                    onClick={() => setActiveTab('flowtouch')}
+                    onClick={() => setActiveTab('welcome')}
                     className="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer"
                   >
-                    <Waves className="w-4 h-4 text-cyan-400" /> FlowTouch 3D Foyer
+                    <UserCheck className="w-4 h-4 text-emerald-400" /> Welcome &amp; Spokesman
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('resolution')}
+                    className="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer"
+                  >
+                    <Monitor className="w-4 h-4 text-cyan-400" /> Viva La Resolution
                   </button>
                   <button
                     onClick={() => setActiveTab('store')}
                     className="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer"
                   >
-                    <ShoppingBag className="w-4 h-4 text-emerald-400" /> Sovereign Publications
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('temporal')}
-                    className="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer"
-                  >
-                    <Clock className="w-4 h-4 text-cyan-400" /> 36-Clock Observatory
+                    <ShoppingBag className="w-4 h-4 text-amber-400" /> Sovereign Publications
                   </button>
                 </div>
               </div>
@@ -542,7 +592,16 @@ export default function App() {
         )}
 
         {/* View Switcher for the Specific Pillars & Subsystems */}
+        {activeTab === 'welcome' && (
+          <WelcomeSpokesman
+            onNavigate={(tab) => setActiveTab(tab)}
+            activeResolutionLabel={`${activeResMeta.label} (${activeThemeMeta.name})`}
+          />
+        )}
         {activeTab === 'sanctuaries' && <SanctuaryPortals key={selectedPortal} initialPortal={selectedPortal} />}
+        {activeTab === 'resolution' && (
+          <VivaLaResolution settings={displaySettings} onUpdate={setDisplaySettings} />
+        )}
         {activeTab === 'flowtouch' && <FlowTouch3DScene />}
         {activeTab === 'temporal' && <Clock36Observatory />}
         {activeTab === 'store' && <StorefrontLedger />}

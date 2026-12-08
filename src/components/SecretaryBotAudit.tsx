@@ -13,7 +13,9 @@ import {
 
 export type WorkspaceTarget =
   | 'hub'
+  | 'welcome'
   | 'sanctuaries'
+  | 'resolution'
   | 'flowtouch'
   | 'temporal'
   | 'store'
@@ -195,10 +197,28 @@ const CONCEPT_CHECKS: ConceptCheck[] = [
   {
     id: 'c11',
     domain: 'Spatial 3D',
-    concept: 'Tri-Portal Standalone 3D Sanctuaries (.site / .tech / dragon9.online)',
+    concept: 'Tri-Portal Standalone 3D Sanctuaries (.site / .tech / dragon9.online) + Code Export',
     sourceRepo: '/public/assets/aistudio/*.html',
-    verificationDetail: 'All three standalone Three.js sanctuaries embedded directly with Kombucha easter eggs, 432/528 Hz rhythmic decks, and fluidmotion.tv@gmail.com PayPal checkout.',
+    verificationDetail: 'All three standalone Three.js sanctuaries embedded directly with Kombucha easter eggs, 432/528 Hz decks, fluidmotion.tv@gmail.com PayPal checkout, and Export Code modal.',
     targetTab: 'sanctuaries',
+    status: 'Verified',
+  },
+  {
+    id: 'c12',
+    domain: 'Spatial 3D',
+    concept: 'Viva La Resolution High-DPI Display Engine & 3×3 Sovereign Themes',
+    sourceRepo: 'fluidmotiontv-oss/unified-studio · antiX Quadro P620',
+    verificationDetail: 'Live GPU WebGL telemetry, 1×/2×/4K/Eco display mode toggle in main navigation, 3×3 theme palette switcher, and zero-systemd NVENC/xrandr Bash script export.',
+    targetTab: 'resolution',
+    status: 'Verified',
+  },
+  {
+    id: 'c13',
+    domain: 'Agents & RepoMan',
+    concept: 'Sovereign Welcome Center & 3D Avatar/Spokesman Utility',
+    sourceRepo: 'fluidmotiontv-oss/unified-studio · Tauranganui',
+    verificationDetail: 'Procedural Three.js spokesman avatar synced with 4 ecosystem personas, Web Speech teleprompter, 432/528 Hz cue bell (zero drone/mic), and 3×3 onboarding matrix.',
+    targetTab: 'welcome',
     status: 'Verified',
   },
 ];
